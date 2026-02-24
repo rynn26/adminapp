@@ -1,0 +1,93 @@
+================================================================================
+PANDUAN LENGKAP: IMPLEMENTASI MONITORING & MLOps PADA FLUTTER ADMIN APP
+================================================================================
+
+Dokumen ini berisi langkah-langkah detail yang telah kita lakukan untuk membangun 
+sistem monitoring infrastruktur dan simulasi MLOps.
+
+--------------------------------------------------------------------------------
+1. PERSIAPAN INFRASTRUKTUR (DOCKER)
+--------------------------------------------------------------------------------
+Kita menggunakan Docker untuk menjalankan 'tumpukan' (stack) monitoring tanpa mengotori laptop.
+File: docker-compose.monitoring.yml
+
+Langkah:
+1. Buat file docker-compose yang berisi 3 layanan utama:
+   - Prometheus: Database penyimpan data angka (metrics).
+   - Grafana: Dashboard visual (grafik).
+   - Pushgateway: 'Kantor Pos' perantara untuk menerima data dari HP/Laptop.
+2. Jalankan perintah: docker-compose -f docker-compose.monitoring.yml up -d
+
+--------------------------------------------------------------------------------
+2. INTEGRASI KE FLUTTER (METRICS SERVICE)
+--------------------------------------------------------------------------------
+Agar aplikasi bisa mengirim data, kita membuat 'MetricsService' di Flutter.
+File: lib/core/monitoring/metrics_service.dart
+
+Langkah:
+1. Tambahkan dependency `prometheus_client` dan `http` di pubspec.yaml.
+2. Buat class MetricsService (Singleton) yang meregistrasi metrik:
+   - app_login_total (Counter): Menghitung jumlah login.
+   - api_request_duration_seconds (Histogram): Mengukur kecepatan API.
+   - ml_model_prediction_accuracy (Gauge): Mencatat akurasi model AI.
+3. Buat fungsi `_performPush()` untuk mengirim data ke Pushgateway setiap 5 detik.
+
+--------------------------------------------------------------------------------
+3. SIMULASI MLOps (LEARNING & PREDICTION)
+--------------------------------------------------------------------------------
+Karena belum ada model AI asli, kita membuat simulasinya agar sistem siap.
+File: lib/services/mock_ml_service.dart
+
+Langkah:
+1. Buat MockMLService yang mensimulasikan proses 'berpikir' AI (delay 1-1.5 detik).
+2. Generate angka akurasi acal (0.5 - 0.99).
+3. Panggil `MetricsService().logMlInference()` untuk mengirim hasil 'prediksi' tersebut.
+
+--------------------------------------------------------------------------------
+4. MODIFIKASI UI (USER INTERFACE)
+--------------------------------------------------------------------------------
+Memberikan akses bagi pengguna untuk mencoba dan melihat hasilnya langsung.
+File: lib/pages/dashboard_page.dart
+
+Langkah:
+1. Tambahkan Ikon Otak (Icons.psychology) di AppBar Dashboard.
+2. Sambungkan tombol tersebut ke `MockMLService.predictDocumentType()`.
+3. Tambahkan Kartu Informasi Model ("Informasi Model AI") di Dashboard.
+4. Buat `MlModelService` untuk membaca metadata model (Versi, Akurasi Terakhir).
+
+--------------------------------------------------------------------------------
+5. VISUALISASI DATA (GRAFANA)
+--------------------------------------------------------------------------------
+Data di Prometheus tidak bisa dibaca manusia dengan mudah, maka kita pakai Grafana.
+File: grafana_dashboard.json
+
+Langkah:
+1. Buka Grafana di http://localhost:3000 (User/Pass: admin).
+2. Daftarkan Prometheus sebagai data source (URL: http://prometheus:9090).
+3. Import file JSON dashboard yang sudah kita buat.
+4. Dashboard otomatis membuat grafik berdasarkan data yang dikirim dari Flutter.
+
+--------------------------------------------------------------------------------
+6. CARA MENJALANKAN (RUNNING)
+--------------------------------------------------------------------------------
+Penting untuk menyertakan alamat server Prometheus saat menjalankan aplikasi.
+
+A. Di Windows Desktop:
+   flutter run -d windows --dart-define=PROMETHEUS_URL=http://localhost:9091
+
+B. Di HP Android / Emulator:
+   Metode ini membutuhkan IP Wi-Fi laptop (misal: 192.168.1.7) agar HP bisa nyambung.
+   flutter run --dart-define=PROMETHEUS_URL=http://192.168.1.7:9091
+
+--------------------------------------------------------------------------------
+KONSEP UTAMA YANG DIPELAJARI:
+--------------------------------------------------------------------------------
+- Metrics: Data berupa angka yang dikirim secara kontinu.
+- MLOps Monitoring: Memastikan model AI di production tidak 'bodoh' seiring waktu.
+- Data Drift: Fenomena saat akurasi model turun karena data asli berbeda dengan data latihan.
+- Ground Truth: Jawaban benar yang diverifikasi manusia untuk melatih AI.
+- Feedback Loop: Proses mengembalikan hasil koreksi manusia ke dalam siklus latihan AI.
+
+Penyusun: Antigravity AI
+Tanggal: 18 Februari 2026 (Updated: Feature Labeling)
+================================================================================

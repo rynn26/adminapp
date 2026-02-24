@@ -1,0 +1,56 @@
+DOKUMENTASI FITUR SISTEM MANAJEMEN DOKUMEN (DMS) - TEJACIPTA REKASARANA
+
+================================================================================
+1. AUTENTIKASI & KEAMANAN
+================================================================================
+- Login Page: Sistem masuk menggunakan email dan password yang terintegrasi dengan Supabase Auth.
+- Session Management: Sesi pengguna tetap aktif namun dapat diputus melalui tombol Logout.
+- Role Based Access Control (RBAC):
+    * Super Admin: Memiliki otoritas penuh atas dokumen, audit log, dan peran pengguna lain.
+    * Editor: Memiliki akses terbatas untuk mengunggah dan mencari dokumen.
+
+================================================================================
+2. DASHBOARD (HALAMAN UTAMA)
+================================================================================
+- Ringkasan Kategori: Menampilkan kartu ringkasan untuk setiap kategori dokumen utama beserta jumlah isinya.
+- Preview Kegiatan Terbaru: Daftar dokumen yang baru saja diunggah atau diubah statusnya.
+- Sistem Tema: Dukungan Dark Mode dan Light Mode yang dapat diaktifkan melalui ikon di pojok kanan atas.
+- Alert Review (Khusus Admin): Notifikasi visual jika ada dokumen baru yang menunggu persetujuan.
+
+================================================================================
+3. MANAJEMEN DOKUMEN & PENCARIAN
+================================================================================
+- Unified Global Search: Bar pencarian cerdas yang berfungsi sebagai filter kategori saat kosong, dan melakukan pencarian global ke seluruh database saat diisi 3+ karakter.
+- Navigasi Hierarkis: Dokumen dikelola melalui struktur Kategori Utama > Sub Kategori.
+- Filter Lanjutan: Memungkinkan pengguna menyaring daftar dokumen berdasarkan status (Aktif, Arsip, Pending, Ditolak) dan rentang tanggal.
+- Review Dokumen: Penampil dokumen terintegrasi untuk PDF, Gambar, dan Excel.
+
+================================================================================
+4. SISTEM UNGGAH (UPLOAD)
+================================================================================
+- Multi-File Support: Mendukung pengunggahan satu atau banyak file sekaligus dalam satu proses.
+- Meta-Data Selection: Pengguna dapat menentukan Kategori, Sub-Kategori, Nama, dan Deskripsi untuk setiap file.
+- Direct Storage: File disimpan di dalam Supabase Storage dengan URL publik yang aman.
+
+================================================================================
+5. WORKFLOW PERSETUJUAN (ENTERPRISE)
+================================================================================
+- Status Pending: Dokumen yang baru diunggah tidak akan muncul secara publik sebelum disetujui.
+- Review Required: Halaman khusus bagi Admin untuk meninjau file yang masuk.
+- Approve/Reject Logic: 
+    * Setujui: Mengaktifkan dokumen ke seluruh sistem.
+    * Tolak: Memberikan catatan (rejection notes) kepada pengunggah mengapa file ditolak.
+
+================================================================================
+6. AUDIT TRAIL & LOG (ENTERPRISE)
+================================================================================
+- Activity Logging: Pencatatan otomatis untuk setiap aksi (Upload, Edit, Hapus, Approve, Reject).
+- Forensic View: Admin dapat melihat siapa yang melakukan aksi tertentu beserta stempel waktu (timestamps).
+
+================================================================================
+8. INTEGRASI AI & MLOps (LEARNING CYCLE)
+================================================================================
+- AI Classification: Sistem memberikan prediksi otomatis terhadap format file (PDF/Image/Word).
+- Human-in-the-Loop (Labeling): Admin dapat memverifikasi atau mengoreksi hasil AI langsung dari halaman Review.
+- Ground Truth Storage: Koreksi admin disimpan secara permanen di database sebagai bahan referensi valid untuk pelatihan model di masa depan.
+================================================================================

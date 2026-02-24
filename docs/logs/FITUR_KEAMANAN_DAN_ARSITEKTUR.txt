@@ -1,0 +1,77 @@
+================================================================================
+DOKUMENTASI FITUR KEAMANAN & ARSITEKTUR ENTERPRISE
+================================================================================
+
+Aplikasi ini dibangun dengan standar keamanan enterprise yang berlapis. 
+Berikut adalah rincian fitur keamanan dan pola arsitektur yang diimplementasikan:
+
+--------------------------------------------------------------------------------
+1. KEAMANAN BERLAPIS (SECURITY MIDDLEWARE)
+--------------------------------------------------------------------------------
+Setiap permintaan data ke database (Supabase) wajib melewati 'Gerbang Keamanan'
+terpusat (SecurityMiddleware). 
+
+Alur Pemeriksaan:
+   Auth Guard → Role Check → Rate Limiter → Input Sanitizer → EXECUTE → Audit Log
+
+- Auth Guard: Memastikan hanya pengguna dengan sesi aktif yang bisa masuk.
+- Role Check: Memastikan hanya user dengan role tertentu (Super Admin/Editor) 
+  yang bisa mengakses fitur spesifik.
+- Rate Limiter: Mencegah serangan Brute Force atau spamming API dengan membatasi 
+  jumlah request per menit.
+- Input Sanitizer: Membersihkan input dari karakter berbahaya (mencegah XSS/Injeksi).
+
+--------------------------------------------------------------------------------
+2. MANAJEMEN AKSES (RBAC - Role Based Access Control)
+--------------------------------------------------------------------------------
+Aplikasi membedakan hak akses berdasarkan peran:
+- Super Admin: Akses penuh ke semua fitur, termasuk manajemen user dan audit log.
+- Editor: Akses terbatas (hanya bisa mengelola jenis dokumen tertentu).
+- Guest: Tidak memiliki akses sebelum login.
+
+--------------------------------------------------------------------------------
+3. JEJAK AUDIT (AUDIT TRAIL & LOGGING)
+--------------------------------------------------------------------------------
+Setiap aksi penting (Login, Upload, Hapus, Edit) dicatat secara otomatis:
+- Audit Log: Mencatat WHO (siapa), WHEN (kapan), dan WHAT (apa yang dilakukan).
+- Cloud Logging: Mengirimkan log error ke sistem pemantauan terpusat.
+- Lokasi: Tabel `audit_logs` di database.
+
+--------------------------------------------------------------------------------
+4. PERLINDUNGAN DATA & PRIVASI
+--------------------------------------------------------------------------------
+- Supabase RLS (Row Level Security): Baris data di database hanya bisa dibaca 
+  oleh pemiliknya atau admin (perlindungan di level database).
+- Environment Variables: URL Database dan API Key tidak ditanam di kode, 
+  melainkan menggunakan `--dart-define` atau file `.env`.
+
+--------------------------------------------------------------------------------
+5. MONITORING INFRASTRUKTUR (OBSERVABILITY)
+--------------------------------------------------------------------------------
+Aplikasi ini dilengkapi sistem pemantauan 'Live' menggunakan stack standar industri:
+- Prometheus: Menarik metrik performa (Latensi API, Error Rate).
+- Grafana: Memvisualisasikan data ke dalam grafik yang mudah dibaca.
+- MLOps Monitoring: Khusus memantau kesehatan model AI (Akurasi & Drift).
+
+--------------------------------------------------------------------------------
+6. POLA ARSITEKTUR (REPOSITORY PATTERN)
+--------------------------------------------------------------------------------
+Kode dipisahkan berdasarkan fungsinya agar mudah dikelola dan aman:
+- UI Layer: Hanya menangani tampilan.
+- Service/Repo Layer: Menangani logika bisnis dan keamanan.
+- Core Layer: Berisi alat bantu keamanan (Middleware, Sanitizer).
+
+--------------------------------------------------------------------------------
+7. FITUR KEAMANAN TAMBAHAN
+--------------------------------------------------------------------------------
+- Session Validation: Otomatis logout jika sesi tidak valid.
+- Password Policy: Kebijakan kata sandi yang ketat (minimal 8 karakter, kombinasi).
+- Error Masking: Tidak menampilkan detail error teknis kepada user biasa untuk 
+  mencegah kebocoran informasi sistem.
+- AI Verification Audit: Setiap proses 'Labeling' (Ground Truth) dicatat dalam 
+  Audit Log untuk memastikan integritas data pelatihan AI.
+
+================================================================================
+Dokumen ini disusun sebagai panduan teknis keamanan aplikasi.
+Tanggal: 18 Februari 2026 (Updated: AI Data Integrity)
+================================================================================

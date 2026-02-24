@@ -1,0 +1,24 @@
+{
+    "version": "0.2.0",
+    "configurations": [
+        {
+            "name": "Admin App (Dev)",
+            "request": "launch",
+            "type": "dart",
+            "args": [
+                "--dart-define=SUPABASE_URL=https://ahnlwmrkdgtupeasczhp.supabase.co",
+                "--dart-define=SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFobmx3bXJrZGd0dXBlYXNjemhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEyNjU5MTQsImV4cCI6MjA4Njg0MTkxNH0.nSdraaMQ-eKtS5NEkNcZv7Tg4u2raKSqdt7v9fv1l2Y"
+            ]
+        },
+        {
+            "name": "Admin App (Release)",
+            "request": "launch",
+            "type": "dart",
+            "flutterMode": "release",
+            "args": [
+                "--dart-define=SUPABASE_URL=https://ahnlwmrkdgtupeasczhp.supabase.co",
+                "--dart-define=SUPABASE_ANON_KEY=eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFobmx3bXJrZGd0dXBlYXNjemhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEyNjU5MTQsImV4cCI6MjA4Njg0MTkxNH0.nSdraaMQ-eKtS5NEkNcZv7Tg4u2raKSqdt7v9fv1l2Y"
+            ]
+        }
+    ]
+}

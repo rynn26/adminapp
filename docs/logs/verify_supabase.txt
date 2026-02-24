@@ -1,0 +1,14 @@
+﻿Analyzing lib...
+
+   info - AdminHome.dart:1:1 - The file name 'AdminHome.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names
+   info - DashboardPage.dart:1:1 - The file name 'DashboardPage.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names
+   info - DocDetail.dart:1:1 - The file name 'DocDetail.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names
+   info - DocPage.dart:1:1 - The file name 'DocPage.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names
+   info - ForgotPass.dart:1:1 - The file name 'ForgotPass.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names
+   info - Login.dart:1:1 - The file name 'Login.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names
+   info - ProfilePage.dart:1:1 - The file name 'ProfilePage.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names
+   info - Register.dart:1:1 - The file name 'Register.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names
+   info - Register.dart:33:43 - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss. Try replacing the use of the deprecated member with the replacement. - deprecated_member_use
+   info - UploadPage.dart:1:1 - The file name 'UploadPage.dart' isn't a lower_case_with_underscores identifier. Try changing the name to follow the lower_case_with_underscores style. - file_names
+
+10 issues found.

@@ -1,0 +1,24 @@
+﻿flutter : Could not find an 
+option named 
+"--web-renderer".
+At line:1 char:1
++ flutter run -d chrome 
+--web-port=8080 
+--web-renderer=html 2>&1 | 
+Out- ...
++ ~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~
+    + CategoryInfo           
+   : NotSpecified: (Could n  
+  ot find ...-web-renderer   
+ ".:String) [], RemoteExc    
+eption
+    + FullyQualifiedErrorId  
+   : NativeCommandError
+ 
+
+Run 'flutter -h' (or 
+'flutter <command> -h') for 
+available flutter commands 
+and options.

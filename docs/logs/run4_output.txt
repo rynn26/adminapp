@@ -1,0 +1,98 @@
+﻿Launching lib\main.dart on Chrome in debug mode...
+Waiting for connection from debug service on Chrome...             15.0s
+flutter : 
+SocketException: The 
+remote computer 
+refused the network 
+connection (OS Error: 
+The remote computer 
+refused the network 
+connection, errno = 
+1225), address = 
+localhost, port = 
+64922
+At line:1 char:1
++ flutter run -d 
+chrome 
+--web-port=8080 2>&1 
+| Out-File -FilePath 
+C:\Us ...
++ ~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo    
+          : NotSpeci  
+  fied: (SocketExce   
+ ption...t, port =    
+ 64922:String) []    
+, RemoteException
+    + FullyQualifiedE 
+   rrorId : NativeCo  
+  mmandError
+ 
+#0      _NativeSocket.
+startConnect (dart:io-
+patch/socket_patch.dar
+t:817:35)
+#1      _RawSocket.sta
+rtConnect (dart:io-pat
+ch/socket_patch.dart:2
+281:26)
+#2      RawSocket.star
+tConnect (dart:io-patc
+h/socket_patch.dart:41
+:23)
+#3      
+Socket._startConnect (
+dart:io-patch/socket_p
+atch.dart:2542:22)
+#4      
+Socket.startConnect (d
+art:io/socket.dart:897
+:21)
+#5      _ConnectionTar
+get.connect (dart:_htt
+p/http_impl.dart:2699:
+20)
+#6      _HttpClient._g
+etConnection.connect (
+dart:_http/http_impl.d
+art:3193:12)
+#7      _HttpClient._g
+etConnection (dart:_ht
+tp/http_impl.dart:3198
+:12)
+#8      
+_HttpClient._openUrl (
+dart:_http/http_impl.d
+art:3021:12)
+#9      
+_HttpClient.getUrl (da
+rt:_http/http_impl.dar
+t:2868:48)
+#10     ChromeConnecti
+on.getUrl (package:web
+kit_inspection_protoco
+l/webkit_inspection_pr
+otocol.dart:108:33)
+#11     ChromeConnecti
+on.getTabs (package:we
+bkit_inspection_protoc
+ol/webkit_inspection_p
+rotocol.dart:53:26)
+#12     ChromeConnecti
+on.getTab (package:web
+kit_inspection_protoco
+l/webkit_inspection_pr
+otocol.dart:90:31)
+<asynchronous 
+suspension>
+#13     
+asyncGuard.<anonymous 
+closure> (package:flut
+ter_tools/src/base/asy
+nc_guard.dart:108:24)
+<asynchronous 
+suspension>
+
+Failed to connect to 
+Chrome instance.

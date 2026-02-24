@@ -1,0 +1,46 @@
+﻿Launching lib\main.dart on Chrome in debug mode...
+Waiting for connection from debug service on Chrome...             14.1s
+flutter : 
+HttpException: 
+Connection closed 
+before full header 
+was received, uri = ht
+tp://localhost:60543/d
+evtools/page/DFC63598A
+55B016FFDC5C225D4886C7
+F
+At line:1 char:1
++ flutter run -d 
+chrome --web-browser-f
+lag="--disable-web-sec
+urity" 2>& ...
++ ~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~~~~~~~~
+~~~~~
+    + CategoryInfo    
+          : 
+NotSpecified: 
+(HttpExc    eption: 
+...DC5C225D4886C    
+7F:String) [], 
+RemoteExc    eption
+    + 
+FullyQualifiedErrorId 
+    : 
+NativeCommandError
+ 
+
+Failed to establish 
+connection with the 
+application instance 
+in Chrome.
+This can happen if 
+the websocket 
+connection used by 
+the web tooling is 
+unable to correctly 
+establish a 
+connection, for 
+example due to a 
+firewall.
