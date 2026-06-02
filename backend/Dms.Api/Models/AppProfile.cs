@@ -16,7 +16,7 @@ public class AppProfile : BaseModel
     public string FullName { get; set; } = "";
 
     [Column("role")]
-    public string Role { get; set; } = "editor";
+    public string Role { get; set; } = "admin";
 
     [Column("department")]
     public string? Department { get; set; }
@@ -24,5 +24,6 @@ public class AppProfile : BaseModel
     [Column("created_at")]
     public DateTime CreatedAt { get; set; }
 
-    public bool IsSuperAdmin => Role == "super_admin";
+    public bool IsSuperAdmin => Role == "admin";
+
 }

@@ -1,0 +1,112 @@
+Analyzing adminapp...                                           
+
+warning - Unused import: 'pages/approvals_page.dart' - admin_monitoring\lib\main.dart:6:8 - unused_import
+   info - 'background' is deprecated and shouldn't be used. Use surface instead. This feature was deprecated after v3.18.0-0.1.pre - admin_monitoring\lib\main.dart:25:11 - deprecated_member_use
+   info - The private field _currentIndex could be 'final' - admin_monitoring\lib\main.dart:43:7 - prefer_final_fields
+warning - The value of the field '_currentIndex' isn't used - admin_monitoring\lib\main.dart:43:7 - unused_field
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:117:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:132:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:140:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:228:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:236:34 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:271:47 - deprecated_member_use
+   info - Use 'const' with the constructor to improve performance - admin_monitoring\lib\main.dart:286:15 - prefer_const_constructors
+   info - Use 'const' literals as arguments to constructors of '@immutable' classes - admin_monitoring\lib\main.dart:288:27 - prefer_const_literals_to_create_immutables
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:325:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:337:60 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:407:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\main.dart:547:42 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\all_projects_page.dart:161:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\all_projects_page.dart:203:49 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\all_projects_page.dart:243:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\approvals_page.dart:124:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\approvals_page.dart:176:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\approvals_page.dart:179:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\project_detail_page.dart:87:68 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\project_detail_page.dart:154:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\project_detail_page.dart:315:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\project_detail_page.dart:385:54 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\project_detail_page.dart:394:63 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\project_detail_page.dart:406:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\project_detail_page.dart:447:72 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\reports_export_page.dart:275:66 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\reports_export_page.dart:279:50 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\reports_export_page.dart:321:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\reports_export_page.dart:356:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\reports_export_page.dart:359:33 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\team_monitoring_page.dart:155:86 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\team_monitoring_page.dart:187:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\team_monitoring_page.dart:187:66 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\team_monitoring_page.dart:201:52 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\team_monitoring_page.dart:222:56 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\team_monitoring_page.dart:317:47 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\team_monitoring_page.dart:341:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\team_monitoring_page.dart:343:57 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - admin_monitoring\lib\pages\team_monitoring_page.dart:416:47 - deprecated_member_use
+  error - The name 'MyApp' isn't a class - admin_monitoring\test\widget_test.dart:16:35 - creation_with_non_type
+   info - Don't invoke 'print' in production code - lib\core\monitoring\metrics_service.dart:156:9 - avoid_print
+   info - Don't invoke 'print' in production code - lib\core\monitoring\metrics_service.dart:159:7 - avoid_print
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\core\widgets\app_dialogs.dart:116:35 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\core\widgets\app_dialogs.dart:134:45 - deprecated_member_use
+warning - Unused import: 'status_tracker_page.dart' - lib\pages\admin_home.dart:6:8 - unused_import
+warning - Unused import: 'user_management_page.dart' - lib\pages\admin_home.dart:7:8 - unused_import
+warning - Unused import: 'activity_log_page.dart' - lib\pages\admin_home.dart:8:8 - unused_import
+warning - The value of the local variable 'role' isn't used - lib\pages\admin_home.dart:38:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\admin_home.dart:89:37 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\admin_home.dart:102:57 - deprecated_member_use
+warning - The declaration '_buildProfileIcon' isn't referenced - lib\pages\admin_home.dart:140:10 - unused_element
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\dashboard_page.dart:180:43 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\dashboard_page.dart:192:38 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\dashboard_page.dart:208:64 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\dashboard_page.dart:228:69 - deprecated_member_use
+   info - Unnecessary use of multiple underscores - lib\pages\dashboard_page.dart:244:39 - unnecessary_underscores
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\dashboard_page.dart:252:55 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\dashboard_page.dart:281:54 - deprecated_member_use
+warning - The value of the local variable 'isAdmin' isn't used - lib\pages\dashboard_page.dart:331:11 - unused_local_variable
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\dashboard_page.dart:483:53 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\dashboard_page.dart:484:43 - deprecated_member_use
+warning - The declaration '_getRoleDisplayName' isn't referenced - lib\pages\dashboard_page.dart:732:10 - unused_element
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\pages\document_list_page.dart:92:15 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\document_list_page.dart:521:45 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\document_list_page.dart:535:40 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\document_list_page.dart:567:51 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\document_list_page.dart:599:59 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\document_list_page.dart:677:49 - deprecated_member_use
+warning - Unused import: '../core/logging/app_logger.dart' - lib\pages\document_review_page.dart:7:8 - unused_import
+warning - The value of the field '_isAiVerified' isn't used - lib\pages\document_review_page.dart:31:13 - unused_field
+warning - The value of the field '_aiGroundTruth' isn't used - lib\pages\document_review_page.dart:32:11 - unused_field
+warning - The declaration '_showLabelCorrectionDialog' isn't referenced - lib\pages\document_review_page.dart:574:8 - unused_element
+   info - Unnecessary 'const' keyword - lib\pages\login_page.dart:150:30 - unnecessary_const
+   info - Unnecessary 'const' keyword - lib\pages\login_page.dart:155:30 - unnecessary_const
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\pages\manage_categories_page.dart:187:40 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\pages\manage_categories_page.dart:194:40 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\pages\manage_categories_page.dart:243:40 - use_build_context_synchronously
+   info - Don't use 'BuildContext's across async gaps, guarded by an unrelated 'mounted' check - lib\pages\manage_categories_page.dart:250:40 - use_build_context_synchronously
+   info - The private field _selectedRole could be 'final' - lib\pages\register_page.dart:22:10 - prefer_final_fields
+warning - Unused import: 'package:file_picker/file_picker.dart' - lib\pages\status_tracker_page.dart:2:8 - unused_import
+warning - The value of the local variable 'isRejected' isn't used - lib\pages\status_tracker_page.dart:165:11 - unused_local_variable
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\pages\upload_page.dart:271:25 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\pages\upload_page.dart:303:25 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\pages\upload_page.dart:333:25 - deprecated_member_use
+   info - 'value' is deprecated and shouldn't be used. Use initialValue instead. This will set the initial value for the form field. This feature was deprecated after v3.33.0-1.0.pre - lib\pages\upload_page.dart:428:27 - deprecated_member_use
+   info - 'withOpacity' is deprecated and shouldn't be used. Use .withValues() to avoid precision loss - lib\pages\upload_page.dart:461:103 - deprecated_member_use
+
+flutter : 90 issues 
+found. (ran in 3.4s)
+At line:1 char:1
++ flutter analyze 
+--no-fatal-infos 2>&1 | 
+Out-File -FilePath 
+analyze_re ...
++ ~~~~~~~~~~~~~~~~~~~~~~
+~~~~~~~~~~~~~~~
+    + CategoryInfo      
+        : NotSpecified  
+  : (90 issues found.   
+  (ran in 3.4s):Stri    
+ng) [], RemoteExcep    
+tion
+    + FullyQualifiedErr 
+   orId : NativeComman  
+  dError
+ 

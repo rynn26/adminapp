@@ -1,3 +1,4 @@
+import 'dart:io';
 import 'package:flutter/foundation.dart';
 import 'package:flutter_local_notifications/flutter_local_notifications.dart';
 import 'package:timezone/data/latest.dart' as tz;
@@ -9,7 +10,7 @@ class NotificationService {
 
   /// Initialize notification settings
   static Future<void> init() async {
-    if (kIsWeb) return; // Not supported on Web
+    if (kIsWeb || Platform.isWindows) return; // Not supported on Web or Windows
 
     tz.initializeTimeZones();
 
@@ -48,7 +49,7 @@ class NotificationService {
     required String title,
     required String body,
   }) async {
-    if (kIsWeb) return;
+    if (kIsWeb || Platform.isWindows) return;
 
     const AndroidNotificationDetails androidDetails =
         AndroidNotificationDetails(
@@ -74,7 +75,7 @@ class NotificationService {
   /// Check expiring documents and trigger notifications
   static Future<void> checkForExpiringDocuments(
       List<DocumentItem> docs) async {
-    if (kIsWeb) return;
+    if (kIsWeb || Platform.isWindows) return;
 
     // Cancel all previous notifications to avoid duplicates
     await _notificationsPlugin.cancelAll();

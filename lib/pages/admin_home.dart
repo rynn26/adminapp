@@ -3,7 +3,10 @@ import 'dashboard_page.dart';
 import 'doc_page.dart';
 import 'profile_page.dart';
 import 'upload_page.dart';
-import '../services/remote/supabase_service.dart';
+import 'status_tracker_page.dart';
+import 'user_management_page.dart';
+import 'activity_log_page.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 
 class AdminHome extends StatefulWidget {
   const AdminHome({super.key});
@@ -15,14 +18,6 @@ class AdminHome extends StatefulWidget {
 class _AdminHomeState extends State<AdminHome> {
   int _selectedIndex = 0;
 
-  final List<Widget> _pages = [
-    const DashboardPage(),
-    const DocumentsPage(),
-    const UploadPage(),
-
-    const ProfilePage(),
-  ];
-
   @override
   void initState() {
     super.initState();
@@ -30,21 +25,58 @@ class _AdminHomeState extends State<AdminHome> {
   }
 
   Future<void> _loadProfile() async {
-    if (SupabaseService.currentUserProfile == null) {
-      await SupabaseService.getCurrentProfile();
-      if (mounted) {
-        setState(() {});
-      }
+    // Always fetch the latest profile when AdminHome initializes
+    await SupabaseService.getCurrentProfile();
+    if (mounted) {
+      setState(() {});
     }
   }
 
   @override
   Widget build(BuildContext context) {
+    final profile = SupabaseService.currentUserProfile;
+    final role = profile?.role ?? 'staff';
+
+    // Build pages and destinations dynamically
+    final pages = <Widget>[const DashboardPage()];
+    final destinations = <NavigationDestination>[
+      const NavigationDestination(
+        icon: Icon(Icons.dashboard_outlined),
+        selectedIcon: Icon(Icons.dashboard),
+        label: "Dashboard",
+      ),
+    ];
+
+    // Documents (Common)
+    pages.add(const DocumentsPage());
+    destinations.add(const NavigationDestination(
+      icon: Icon(Icons.folder_outlined),
+      selectedIcon: Icon(Icons.folder),
+      label: "Dokumen",
+    ));
+
+    // Upload (Common)
+    pages.add(const UploadPage());
+    destinations.add(const NavigationDestination(
+      icon: Icon(Icons.cloud_upload_outlined),
+      selectedIcon: Icon(Icons.cloud_upload),
+      label: "Upload",
+    ));
+
+
+    // Profile (Common)
+    pages.add(const ProfilePage());
+    destinations.add(const NavigationDestination(
+      icon: Icon(Icons.person_outline),
+      selectedIcon: Icon(Icons.person),
+      label: "Profil",
+    ));
+
     return Scaffold(
       extendBody: true,
       body: IndexedStack(
-        index: _selectedIndex,
-        children: _pages,
+        index: _selectedIndex >= pages.length ? 0 : _selectedIndex,
+        children: pages,
       ),
       bottomNavigationBar: SafeArea(
         child: Container(
@@ -71,52 +103,32 @@ class _AdminHomeState extends State<AdminHome> {
                 labelTextStyle: WidgetStateProperty.resolveWith((states) {
                   if (states.contains(WidgetState.selected)) {
                     return const TextStyle(
-                      fontSize: 11,
+                      fontSize: 13,
                       fontWeight: FontWeight.bold,
                       color: Color(0xFF2F5FD0),
                     );
                   }
-                  return const TextStyle(fontSize: 11, color: Colors.grey);
+                  return const TextStyle(fontSize: 12, color: Colors.grey);
                 }),
                 iconTheme: WidgetStateProperty.resolveWith((states) {
                   if (states.contains(WidgetState.selected)) {
-                    return const IconThemeData(color: Color(0xFF2F5FD0));
+                    return const IconThemeData(color: Color(0xFF2F5FD0), size: 26);
                   }
-                  return const IconThemeData(color: Colors.grey);
+                  return const IconThemeData(color: Colors.grey, size: 26);
                 }),
+
               ),
               child: NavigationBar(
-                height: 70,
+                height: 60,
                 backgroundColor: Colors.white,
                 elevation: 0,
-                selectedIndex: _selectedIndex,
+                selectedIndex: _selectedIndex >= pages.length ? 0 : _selectedIndex,
                 onDestinationSelected: (index) {
                   setState(() {
                     _selectedIndex = index;
                   });
                 },
-                destinations: [
-                  const NavigationDestination(
-                    icon: Icon(Icons.dashboard_outlined),
-                    selectedIcon: Icon(Icons.dashboard),
-                    label: "Dashboard",
-                  ),
-                  const NavigationDestination(
-                    icon: Icon(Icons.folder_outlined),
-                    selectedIcon: Icon(Icons.folder),
-                    label: "Dokumen",
-                  ),
-                  const NavigationDestination(
-                    icon: Icon(Icons.cloud_upload_outlined),
-                    selectedIcon: Icon(Icons.cloud_upload),
-                    label: "Upload",
-                  ),
-                  NavigationDestination(
-                    icon: _buildProfileIcon(false),
-                    selectedIcon: _buildProfileIcon(true),
-                    label: "Profil",
-                  ),
-                ],
+                destinations: destinations,
               ),
             ),
           ),

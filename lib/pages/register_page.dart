@@ -1,5 +1,5 @@
 import 'package:flutter/material.dart';
-import '../services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 
 class RegisterPage extends StatefulWidget {
   const RegisterPage({super.key});
@@ -240,28 +240,7 @@ class _RegisterPageState extends State<RegisterPage> {
 
                     const SizedBox(height: 16),
 
-                    const Text("Role & Department"),
-                    const SizedBox(height: 8),
-                    
-                    // Role Dropdown
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      decoration: BoxDecoration(
-                        color: const Color(0xFFF3F3F3),
-                        borderRadius: BorderRadius.circular(12),
-                      ),
-                      child: DropdownButtonHideUnderline(
-                        child: DropdownButton<String>(
-                          isExpanded: true,
-                          value: _selectedRole,
-                          items: const [
-                            DropdownMenuItem(value: 'editor', child: Text('Staff / Editor')),
-                            DropdownMenuItem(value: 'super_admin', child: Text('Super Admin')),
-                          ],
-                          onChanged: (val) => setState(() => _selectedRole = val!),
-                        ),
-                      ),
-                    ),
+                    const Text("Department"),
                     const SizedBox(height: 8),
 
                     // Department Dropdown

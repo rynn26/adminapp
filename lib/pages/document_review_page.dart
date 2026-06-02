@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/foundation.dart' show kIsWeb;
 import 'package:url_launcher/url_launcher.dart';
 import '../models/document_category.dart';
-import '../services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 import '../core/widgets/app_dialogs.dart';
 import '../core/logging/app_logger.dart';
 
@@ -82,7 +82,7 @@ class _DocumentReviewPageState extends State<DocumentReviewPage> {
       appBar: AppBar(
         backgroundColor: widget.categoryColor,
         elevation: 0,
-        title: const Text('Review Dokumen', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 16)),
+        title: const Text('Review Dokumen', style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold, fontSize: 20)),
         centerTitle: true,
         iconTheme: const IconThemeData(color: Colors.white),
         actions: [
@@ -123,7 +123,7 @@ class _DocumentReviewPageState extends State<DocumentReviewPage> {
                 // Breadcrumb
                 Text(
                   '${widget.categoryName} > ${widget.subCategoryName}',
-                  style: TextStyle(color: widget.categoryColor, fontSize: 12, fontWeight: FontWeight.w500),
+                  style: TextStyle(color: widget.categoryColor, fontSize: 16, fontWeight: FontWeight.w500),
                 ),
                 const SizedBox(height: 12),
 
@@ -136,23 +136,29 @@ class _DocumentReviewPageState extends State<DocumentReviewPage> {
                     ),
                     const SizedBox(width: 14),
                     Expanded(
-                      child: _isEditing
-                          ? TextField(
-                              controller: _nameController,
-                              style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16),
-                              decoration: InputDecoration(
-                                border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
-                                contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                              ),
-                            )
-                          : Column(
-                              crossAxisAlignment: CrossAxisAlignment.start,
-                              children: [
-                                Text(widget.document.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 16)),
-                                const SizedBox(height: 4),
-                                if (widget.document.date != null) Text(widget.document.date!, style: const TextStyle(color: Colors.grey, fontSize: 12)),
-                              ],
-                            ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Text(
+                            "Dokumen",
+                            style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w500, color: Colors.grey),
+                          ),
+                          const SizedBox(height: 4),
+                          _isEditing
+                              ? TextField(
+                                  controller: _nameController,
+                                  style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 20),
+                                  decoration: InputDecoration(
+                                    border: OutlineInputBorder(borderRadius: BorderRadius.circular(10)),
+                                    contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                                  ),
+                                )
+                              : Text(
+                                  _nameController.text,
+                                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+                                ),
+                        ],
+                      ),
                     ),
                   ],
                 ),
@@ -170,11 +176,11 @@ class _DocumentReviewPageState extends State<DocumentReviewPage> {
                             underline: const SizedBox(),
                             borderRadius: BorderRadius.circular(10),
                             items: const [
-                              DropdownMenuItem(value: 'Aktif', child: Text('Aktif', style: TextStyle(fontSize: 13))),
-                              DropdownMenuItem(value: 'Arsip', child: Text('Arsip', style: TextStyle(fontSize: 13))),
-                              DropdownMenuItem(value: 'Pending', child: Text('Pending', style: TextStyle(fontSize: 13))),
-                              DropdownMenuItem(value: 'Ditolak', child: Text('Ditolak', style: TextStyle(fontSize: 13))),
+                              DropdownMenuItem(value: 'Aktif', child: Text('Aktif', style: TextStyle(fontSize: 16))),
+                              DropdownMenuItem(value: 'Arsip', child: Text('Arsip', style: TextStyle(fontSize: 16))),
+                              DropdownMenuItem(value: 'Kadaluarsa', child: Text('Kadaluarsa', style: TextStyle(fontSize: 16))),
                             ],
+
                             onChanged: (v) => setState(() => _currentStatus = v ?? 'Aktif'),
                           )
                         : _buildTag(widget.document.status, _getStatusColor(widget.document.status)),
@@ -200,158 +206,22 @@ class _DocumentReviewPageState extends State<DocumentReviewPage> {
                       onPressed: _saveChanges,
                     ),
                   ),
-                ] else if (widget.document.status == 'Pending') ...[
-                  const SizedBox(height: 20),
-                  const Divider(),
-                  const SizedBox(height: 12),
-                  const Text("Aksi Persetujuan:", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13)),
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.close, color: Colors.red, size: 18),
-                          label: const Text("Tolak", style: TextStyle(color: Colors.red)),
-                          style: OutlinedButton.styleFrom(
-                            side: const BorderSide(color: Colors.red),
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onPressed: _showRejectionDialog,
-                        ),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          icon: const Icon(Icons.check, size: 18),
-                          label: const Text("Setujui"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.green,
-                            foregroundColor: Colors.white,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                          ),
-                          onPressed: _approveDocument,
-                        ),
-                      ),
-                    ],
-                  ),
-                ] else if (widget.document.status == 'Ditolak' && widget.document.rejectionNotes != null) ...[
+                ] else if (widget.document.status == 'Kadaluarsa') ...[
                   const SizedBox(height: 16),
                   Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: Colors.red.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.red.withValues(alpha: 0.1))),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        const Text("Alasan Penolakan:", style: TextStyle(fontSize: 11, fontWeight: FontWeight.bold, color: Colors.red)),
-                        const SizedBox(height: 4),
-                        Text(widget.document.rejectionNotes!, style: const TextStyle(fontSize: 12, color: Colors.black87)),
-                      ],
-                    ),
+                    decoration: BoxDecoration(color: Colors.brown.withValues(alpha: 0.05), borderRadius: BorderRadius.circular(10), border: Border.all(color: Colors.brown.withValues(alpha: 0.1))),
+                    child: const Text("Dokumen ini telah kadaluarsa.", style: TextStyle(fontSize: 16, color: Colors.brown, fontWeight: FontWeight.bold)),
                   ),
                 ],
+
               ],
             ),
           ),
 
-          // AI Labeling Section
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 0),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Colors.blue.shade50, Colors.white],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
-              ),
-              borderRadius: BorderRadius.circular(18),
-              border: Border.all(color: Colors.blue.withOpacity(0.2)),
-            ),
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Row(
-                  children: [
-                    Icon(
-                      _isAiVerified ? Icons.verified : Icons.psychology, 
-                      color: _isAiVerified ? Colors.green.shade700 : Colors.blue.shade700, 
-                      size: 20,
-                    ),
-                    const SizedBox(width: 8),
-                    Text(
-                      _isAiVerified 
-                          ? "Kebenaran Mutlak: $_aiGroundTruth"
-                          : "Prediksi AI Format: ${widget.document.type.toUpperCase()}",
-                      style: TextStyle(
-                        fontWeight: FontWeight.bold, 
-                        color: _isAiVerified ? Colors.green.shade900 : Colors.blue.shade900,
-                        fontSize: 13,
-                      ),
-                    ),
-                    const Spacer(),
-                    Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      decoration: BoxDecoration(
-                        color: _isAiVerified ? Colors.green.shade100 : Colors.blue.shade100,
-                        borderRadius: BorderRadius.circular(10),
-                      ),
-                      child: Text(
-                        _isAiVerified ? "VERIFIED" : "94.2% Match",
-                        style: TextStyle(
-                          fontSize: 10, 
-                          fontWeight: FontWeight.bold, 
-                          color: _isAiVerified ? Colors.green : Colors.blue,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-                const SizedBox(height: 12),
-                Text(
-                  _isAiVerified 
-                      ? "Terima kasih! Data ini akan digunakan sebagai bahan 'Learning' AI versi berikutnya."
-                      : "Apakah label ini sudah benar? Verifikasi membantu AI belajar lebih pintar.",
-                  style: const TextStyle(fontSize: 11, color: Colors.black54),
-                ),
-                if (!_isAiVerified) ...[
-                  const SizedBox(height: 12),
-                  Row(
-                    children: [
-                      Expanded(
-                        child: ElevatedButton.icon(
-                          icon: const Icon(Icons.verified, size: 16),
-                          label: const Text("Konfirmasi Benar"),
-                          style: ElevatedButton.styleFrom(
-                            backgroundColor: Colors.blue.shade700,
-                            foregroundColor: Colors.white,
-                            elevation: 0,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                          ),
-                          onPressed: () => _verifyLabel(widget.document.type.toUpperCase()),
-                        ),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: OutlinedButton.icon(
-                          icon: const Icon(Icons.edit_note, size: 16),
-                          label: const Text("Koreksi Label"),
-                          style: OutlinedButton.styleFrom(
-                            side: BorderSide(color: Colors.blue.shade700),
-                            foregroundColor: Colors.blue.shade700,
-                            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(10)),
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                          ),
-                          onPressed: _showLabelCorrectionDialog,
-                        ),
-                      ),
-                    ],
-                  ),
-                ],
-              ],
-            ),
-          ),
+          // AI Labeling Section Removed for Simplification
+
           const SizedBox(height: 16),
 
           // Preview area
@@ -368,11 +238,11 @@ class _DocumentReviewPageState extends State<DocumentReviewPage> {
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            Icon(Icons.cloud_off, size: 70, color: Colors.grey.shade300),
+            Icon(Icons.cloud_off, size: 90, color: Colors.grey.shade300),
             const SizedBox(height: 14),
-            const Text('Belum ada file yang diupload', style: TextStyle(color: Colors.grey, fontSize: 15, fontWeight: FontWeight.w500)),
+            const Text('Belum ada file yang diupload', style: TextStyle(color: Colors.grey, fontSize: 18, fontWeight: FontWeight.w500)),
             const SizedBox(height: 6),
-            const Text('Upload file melalui halaman Upload untuk preview', style: TextStyle(color: Colors.grey, fontSize: 12)),
+            const Text('Upload file melalui halaman Upload untuk preview', style: TextStyle(color: Colors.grey, fontSize: 14)),
           ],
         ),
       );
@@ -613,7 +483,7 @@ class _DocumentReviewPageState extends State<DocumentReviewPage> {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-      child: Text(label, style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+      child: Text(label, style: TextStyle(color: color, fontSize: 14, fontWeight: FontWeight.bold)),
     );
   }
 
@@ -641,94 +511,8 @@ class _DocumentReviewPageState extends State<DocumentReviewPage> {
     }
   }
 
-  Future<void> _approveDocument() async {
-    try {
-      final result = await SupabaseService.approveDocument(widget.document.id!);
-      result.when(
-        success: (_) {
-          if (mounted) {
-            ScaffoldMessenger.of(context).showSnackBar(const SnackBar(content: Text('Dokumen Disetujui!'), backgroundColor: Colors.green));
-            Navigator.pop(context, true);
-          }
-        },
-        failure: (error) {
-          if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: ${error.message}'), backgroundColor: Colors.red));
-        },
-      );
-    } catch (e) {
-      if (mounted) ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: $e'), backgroundColor: Colors.red));
-    }
-  }
+  // Approval and AI methods removed
 
-  void _showRejectionDialog() {
-    final controller = TextEditingController();
-    AppDialog.show(
-      context: context,
-      title: 'Tolak Dokumen',
-      accentColor: Colors.red,
-      icon: const Icon(Icons.cancel_outlined, color: Colors.red, size: 32),
-      content: Column(
-        mainAxisSize: MainAxisSize.min,
-        crossAxisAlignment: CrossAxisAlignment.start,
-        children: [
-          const Text("Alasan Penolakan", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
-          const SizedBox(height: 12),
-          TextField(
-            controller: controller,
-            maxLines: 4,
-            decoration: InputDecoration(
-              hintText: "Masukkan alasan mengapa dokumen ini ditolak...",
-              border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-              filled: true,
-              fillColor: Colors.red.withOpacity(0.05),
-            ),
-          ),
-        ],
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('Batal', style: TextStyle(color: Colors.grey.shade600)),
-        ),
-        const SizedBox(width: 8),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: Colors.red,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-          ),
-          onPressed: () async {
-            if (controller.text.isEmpty) return;
-            try {
-              final result = await SupabaseService.rejectDocument(widget.document.id!, controller.text);
-              result.when(
-                success: (_) {
-                  if (context.mounted) {
-                    Navigator.pop(context); // Close dialog
-                  }
-                  if (this.context.mounted) {
-                    Navigator.pop(this.context, true); // Close review page
-                    ScaffoldMessenger.of(this.context).showSnackBar(const SnackBar(content: Text('Dokumen Ditolak'), backgroundColor: Colors.red));
-                  }
-                },
-                failure: (error) {
-                  if (context.mounted) {
-                    Navigator.pop(context);
-                    ScaffoldMessenger.of(context).showSnackBar(SnackBar(content: Text('Gagal: ${error.message}')));
-                  }
-                },
-              );
-            } catch (e) {
-              if (context.mounted) Navigator.pop(context);
-            }
-          },
-          child: const Text("Tolak Sekarang", style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-      ],
-    );
-  }
 
   Future<void> _saveChanges() async {
     try {

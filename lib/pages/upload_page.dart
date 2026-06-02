@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:file_picker/file_picker.dart';
-import '../services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 
 class UploadPage extends StatefulWidget {
   const UploadPage({super.key});
@@ -248,7 +248,7 @@ class _UploadPageState extends State<UploadPage> {
                           Expanded(
                             child: Text(
                               "Upload dokumen ke database Supabase",
-                              style: TextStyle(color: Color(0xFF2F5FD0), fontSize: 12, fontWeight: FontWeight.w500),
+                              style: TextStyle(color: Color(0xFF2F5FD0), fontSize: 16, fontWeight: FontWeight.w500),
                             ),
                           ),
                         ],
@@ -263,14 +263,16 @@ class _UploadPageState extends State<UploadPage> {
                       child: DropdownButtonFormField<String>(
                         decoration: const InputDecoration(
                           labelText: 'Kategori Utama',
+                          labelStyle: TextStyle(fontSize: 18, color: Color(0xFF2F5FD0)),
                           prefixIcon: Icon(Icons.category_outlined, color: Color(0xFF2F5FD0)),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(vertical: 15),
                         ),
                         value: _selectedMainCategoryId,
                         items: _mainCategories
-                            .map((c) => DropdownMenuItem(value: c['id'] as String?, child: Text(c['name'] ?? '', style: const TextStyle(fontSize: 14))))
+                            .map((c) => DropdownMenuItem(value: c['id'] as String?, child: Text(c['name'] ?? '', style: const TextStyle(fontSize: 16))))
                             .toList(),
+
                         onChanged: (value) {
                           setState(() {
                             _selectedMainCategoryId = value;
@@ -293,14 +295,16 @@ class _UploadPageState extends State<UploadPage> {
                       child: DropdownButtonFormField<String>(
                         decoration: const InputDecoration(
                           labelText: 'Sub-Kategori',
+                          labelStyle: TextStyle(fontSize: 18, color: Color(0xFF2F5FD0)),
                           prefixIcon: Icon(Icons.subdirectory_arrow_right, color: Color(0xFF2F5FD0)),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(vertical: 15),
                         ),
                         value: _selectedSubCategoryId,
                         items: _subCategories
-                            .map((s) => DropdownMenuItem(value: s['id'] as String?, child: Text(s['name'] ?? '', style: const TextStyle(fontSize: 14))))
+                            .map((s) => DropdownMenuItem(value: s['id'] as String?, child: Text(s['name'] ?? '', style: const TextStyle(fontSize: 16))))
                             .toList(),
+
                         onChanged: _selectedMainCategoryId == null ? null : (value) {
                           setState(() {
                             _selectedSubCategoryId = value;
@@ -321,14 +325,16 @@ class _UploadPageState extends State<UploadPage> {
                       child: DropdownButtonFormField<String>(
                         decoration: const InputDecoration(
                           labelText: 'Tipe Dokumen',
+                          labelStyle: TextStyle(fontSize: 18, color: Color(0xFF2F5FD0)),
                           prefixIcon: Icon(Icons.description_outlined, color: Color(0xFF2F5FD0)),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(vertical: 15),
                         ),
                         value: _selectedDocumentTypeId,
                         items: _documentTypes
-                            .map((t) => DropdownMenuItem(value: t['id'] as String?, child: Text(t['name'] ?? '', style: const TextStyle(fontSize: 14))))
+                            .map((t) => DropdownMenuItem(value: t['id'] as String?, child: Text(t['name'] ?? '', style: const TextStyle(fontSize: 16))))
                             .toList(),
+
                         onChanged: _selectedSubCategoryId == null ? null : (value) {
                           setState(() => _selectedDocumentTypeId = value);
                         },
@@ -344,9 +350,12 @@ class _UploadPageState extends State<UploadPage> {
                     _buildInputContainer(
                       child: TextFormField(
                         controller: _docNameController,
+                        style: const TextStyle(fontSize: 18),
                         decoration: const InputDecoration(
                           labelText: 'Nama Dokumen',
+                          labelStyle: TextStyle(fontSize: 18, color: Color(0xFF2F5FD0)),
                           hintText: 'Masukkan nama dokumen...',
+                          hintStyle: TextStyle(fontSize: 16),
                           prefixIcon: Icon(Icons.edit_document, color: Color(0xFF2F5FD0)),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(vertical: 15),
@@ -361,37 +370,20 @@ class _UploadPageState extends State<UploadPage> {
                       child: TextFormField(
                         controller: _descriptionController,
                         maxLines: 3,
+                        style: const TextStyle(fontSize: 18),
                         decoration: const InputDecoration(
                           labelText: 'Deskripsi (Opsional)',
+                          labelStyle: TextStyle(fontSize: 18, color: Color(0xFF2F5FD0)),
                           hintText: 'Tambahkan deskripsi dokumen...',
+                          hintStyle: TextStyle(fontSize: 16),
                           prefixIcon: Icon(Icons.notes, color: Color(0xFF2F5FD0)),
                           border: InputBorder.none,
                           contentPadding: EdgeInsets.symmetric(vertical: 15),
                         ),
                       ),
                     ),
-                    const SizedBox(height: 12),
 
-                    // Tipe file
-                    _buildInputContainer(
-                      child: DropdownButtonFormField<String>(
-                        decoration: const InputDecoration(
-                          labelText: 'Tipe File',
-                          prefixIcon: Icon(Icons.insert_drive_file, color: Color(0xFF2F5FD0)),
-                          border: InputBorder.none,
-                          contentPadding: EdgeInsets.symmetric(vertical: 15),
-                        ),
-                        initialValue: _selectedType,
-                        items: const [
-                          DropdownMenuItem(value: 'pdf', child: Text('PDF')),
-                          DropdownMenuItem(value: 'excel', child: Text('Excel')),
-                          DropdownMenuItem(value: 'word', child: Text('Word')),
-                          DropdownMenuItem(value: 'image', child: Text('Image')),
-                        ],
-                        onChanged: (v) => setState(() => _selectedType = v ?? 'pdf'),
-                      ),
-                    ),
-                    const SizedBox(height: 24),
+
 
                     // Expiry Date Picker
                     const Text("Masa Berlaku (Opsional)", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
@@ -442,7 +434,7 @@ class _UploadPageState extends State<UploadPage> {
                     ],
 
                     // Upload area
-                    const Text("Lampiran File", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                    const Text("Lampiran File", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                     const SizedBox(height: 12),
 
                     InkWell(
@@ -466,18 +458,19 @@ class _UploadPageState extends State<UploadPage> {
                             Icon(
                               _pickedFiles.isNotEmpty ? Icons.check_circle : Icons.cloud_upload_outlined, 
                               size: 44, 
-                              color: _pickedFiles.isNotEmpty ? Colors.green : const Color(0xFF2F5FD0).withValues(alpha: 0.6)
+                              color: _pickedFiles.isNotEmpty ? Colors.green : const Color(0xFF2F5FD0).withOpacity(0.6),
                             ),
+
                             const SizedBox(height: 10),
                             Text(
                               _pickedFiles.isNotEmpty 
                                 ? "${_pickedFiles.length} file terpilih" 
                                 : "Ketuk untuk memilih file", 
                               style: TextStyle(
-                                color: _pickedFiles.isNotEmpty ? Colors.black87 : Colors.grey, 
-                                fontSize: 14, 
-                                fontWeight: FontWeight.w600
-                              ),
+                                  color: _pickedFiles.isNotEmpty ? Colors.black87 : Colors.grey, 
+                                  fontSize: 18, 
+                                  fontWeight: FontWeight.w600
+                                ),
                               textAlign: TextAlign.center,
                             ),
                             if (_pickedFiles.isNotEmpty)
@@ -501,7 +494,7 @@ class _UploadPageState extends State<UploadPage> {
                               ),
                             const SizedBox(height: 5),
                             if (_pickedFiles.isEmpty)
-                              const Text("Bisa pilih banyak file sekaligus", style: TextStyle(color: Colors.grey, fontSize: 11)),
+                               const Text("Bisa pilih banyak file sekaligus", style: TextStyle(color: Colors.grey, fontSize: 14)),
                           ],
                         ),
                       ),
@@ -521,8 +514,8 @@ class _UploadPageState extends State<UploadPage> {
                           elevation: 0,
                         ),
                         child: _isUploading
-                            ? const SizedBox(width: 24, height: 24, child: CircularProgressIndicator(strokeWidth: 2.5, color: Colors.white))
-                            : const Text("Upload Sekarang", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
+                            ? const SizedBox(width: 28, height: 28, child: CircularProgressIndicator(strokeWidth: 3, color: Colors.white))
+                            : const Text("Upload Sekarang", style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold)),
                       ),
                     ),
                     const SizedBox(height: 100),

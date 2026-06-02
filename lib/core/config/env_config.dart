@@ -12,14 +12,14 @@ class EnvConfig {
   /// Supabase project URL — injected via --dart-define or falls back to dev default.
   static const String supabaseUrl = String.fromEnvironment(
     'SUPABASE_URL',
-    defaultValue: 'https://ahnlwmrkdgtupeasczhp.supabase.co',
+    defaultValue: 'https://nnrvcvhvwbxtitpbikpw.supabase.co',
   );
 
   /// Supabase anonymous key — injected via --dart-define or falls back to dev default.
   static const String supabaseAnonKey = String.fromEnvironment(
     'SUPABASE_ANON_KEY',
     defaultValue:
-        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6ImFobmx3bXJrZGd0dXBlYXNjemhwIiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzEyNjU5MTQsImV4cCI6MjA4Njg0MTkxNH0.nSdraaMQ-eKtS5NEkNcZv7Tg4u2raKSqdt7v9fv1l2Y',
+        'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6Im5ucnZjdmh2d2J4dGl0cGJpa3B3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3NzQ5MzcxNDAsImV4cCI6MjA5MDUxMzE0MH0.ely8bpTiX6xH3a0is53iPa4m0nOO0Jm2PfetHWl1y_g',
   );
 
   /// Prometheus Pushgateway URL for client-side metrics.
@@ -28,7 +28,13 @@ class EnvConfig {
     defaultValue: 'http://localhost:9091',
   );
 
+  /// Whether to enable Prometheus metrics pushing (disabled by default to prevent connection errors).
+  static const bool enableMetrics = bool.fromEnvironment(
+    'ENABLE_METRICS',
+    defaultValue: false,
+  );
+
   /// Whether the app is running in production mode (credentials were explicitly provided).
   static bool get isProduction =>
-      supabaseUrl != 'https://ahnlwmrkdgtupeasczhp.supabase.co';
+      supabaseUrl != 'https://nnrvcvhvwbxtitpbikpw.supabase.co';
 }

@@ -7,54 +7,23 @@ class AppConstants {
   AppConstants._();
 
   // ── User Roles ──────────────────────────────────────────────────────
-  static const String roleSuperAdmin = 'super_admin';
   static const String roleAdmin = 'admin';
-  static const String roleEditor = 'editor';
-  static const String roleViewer = 'viewer';
 
   static const List<String> allRoles = [
-    roleSuperAdmin,
-    roleAdmin,
-    roleEditor,
-    roleViewer,
-  ];
-
-  /// Roles that can manage other users.
-  static const List<String> userManagementRoles = [roleSuperAdmin];
-
-  /// Roles that can approve/reject documents.
-  static const List<String> documentApprovalRoles = [
-    roleSuperAdmin,
-    roleAdmin,
-  ];
-
-  /// Roles that can upload documents.
-  static const List<String> documentUploadRoles = [
-    roleSuperAdmin,
-    roleAdmin,
-    roleEditor,
-  ];
-
-  /// Roles that can delete documents.
-  static const List<String> documentDeleteRoles = [
-    roleSuperAdmin,
     roleAdmin,
   ];
 
   // ── Document Statuses ───────────────────────────────────────────────
-  static const String statusPending = 'Pending';
   static const String statusAktif = 'Aktif';
   static const String statusArsip = 'Arsip';
-  static const String statusDitolak = 'Ditolak';
   static const String statusKadaluarsa = 'Kadaluarsa';
 
   static const List<String> allStatuses = [
-    statusPending,
     statusAktif,
     statusArsip,
-    statusDitolak,
     statusKadaluarsa,
   ];
+
 
   // ── File Constraints ────────────────────────────────────────────────
   /// Maximum file upload size in bytes (50 MB).

@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:provider/provider.dart';
 import 'pages/login_page.dart';
 import 'pages/admin_home.dart';
-import 'services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 import 'providers/theme_provider.dart';
 import 'core/logging/app_logger.dart';
 import 'core/widgets/auth_guard_widget.dart';

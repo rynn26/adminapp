@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/document_category.dart';
-import '../services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 import 'document_review_page.dart';
 
 class PendingReviewPage extends StatefulWidget {

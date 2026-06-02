@@ -49,25 +49,26 @@ class AuthGuard {
     }
   }
 
-  /// Check if the current user is a super admin.
+  /// Check if the current user is a super admin (now any admin).
   static void requireSuperAdmin(String? currentUserRole) {
-    requireRole(currentUserRole, AppConstants.userManagementRoles);
+    requireRole(currentUserRole, [AppConstants.roleAdmin]);
   }
 
   /// Check if the current user can approve/reject documents.
   static void requireDocumentApproval(String? currentUserRole) {
-    requireRole(currentUserRole, AppConstants.documentApprovalRoles);
+    requireRole(currentUserRole, [AppConstants.roleAdmin]);
   }
 
   /// Check if the current user can upload documents.
   static void requireDocumentUpload(String? currentUserRole) {
-    requireRole(currentUserRole, AppConstants.documentUploadRoles);
+    requireRole(currentUserRole, [AppConstants.roleAdmin]);
   }
 
   /// Check if the current user can delete documents.
   static void requireDocumentDelete(String? currentUserRole) {
-    requireRole(currentUserRole, AppConstants.documentDeleteRoles);
+    requireRole(currentUserRole, [AppConstants.roleAdmin]);
   }
+
 
   /// Whether a valid session currently exists (non-throwing check).
   static bool get isAuthenticated {

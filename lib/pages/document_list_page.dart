@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:url_launcher/url_launcher.dart';
 import '../models/document_category.dart';
 import '../services/system/export_service.dart';
-import '../services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 import '../core/widgets/app_dialogs.dart';
 import 'document_review_page.dart';
 
@@ -59,147 +59,6 @@ class _DocumentListPageState extends State<DocumentListPage> {
     }
   }
 
-  // ============ CREATE ============
-  void _showAddDialog() {
-    final nameController = TextEditingController();
-    final descriptionController = TextEditingController();
-    String selectedType = 'pdf';
-    DateTime? selectedExpiryDate;
-
-    AppDialog.show(
-      context: context,
-      title: 'Tambah Dokumen',
-      accentColor: _categoryColor,
-      icon: Icon(Icons.add_circle_outline, color: _categoryColor, size: 32),
-      content: StatefulBuilder(
-        builder: (ctx, setDialogState) => Column(
-          mainAxisSize: MainAxisSize.min,
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            const Text("Informasi Dokumen", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
-            const SizedBox(height: 12),
-            TextField(
-              controller: nameController,
-              decoration: InputDecoration(
-                labelText: 'Nama Dokumen',
-                hintText: 'e.g. Laporan Akhir Proyek',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                prefixIcon: Icon(Icons.description, color: _categoryColor),
-                filled: true,
-                fillColor: _categoryColor.withOpacity(0.05),
-              ),
-            ),
-            const SizedBox(height: 16),
-            TextField(
-              controller: descriptionController,
-              maxLines: 3,
-              decoration: InputDecoration(
-                labelText: 'Deskripsi',
-                hintText: 'Tambahkan catatan jika perlu...',
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                prefixIcon: Icon(Icons.notes, color: _categoryColor),
-              ),
-            ),
-            const SizedBox(height: 20),
-            const Text("Tipe File", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
-            const SizedBox(height: 8),
-            DropdownButtonFormField<String>(
-              value: selectedType,
-              decoration: InputDecoration(
-                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              ),
-              items: const [
-                DropdownMenuItem(value: 'pdf', child: Text('PDF Document')),
-                DropdownMenuItem(value: 'excel', child: Text('Excel Spreadsheet')),
-                DropdownMenuItem(value: 'word', child: Text('Word Document')),
-                DropdownMenuItem(value: 'image', child: Text('Image File')),
-              ],
-              onChanged: (v) => setDialogState(() => selectedType = v ?? 'pdf'),
-            ),
-            const SizedBox(height: 20),
-            const Text("Tanggal Kadaluarsa (Opsional)", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
-            const SizedBox(height: 12),
-            InkWell(
-              onTap: () async {
-                final date = await showDatePicker(
-                  context: ctx,
-                  initialDate: DateTime.now().add(const Duration(days: 365)),
-                  firstDate: DateTime.now(),
-                  lastDate: DateTime(2045),
-                  builder: (context, child) {
-                    return Theme(
-                      data: Theme.of(context).copyWith(
-                        colorScheme: ColorScheme.light(primary: _categoryColor),
-                      ),
-                      child: child!,
-                    );
-                  },
-                );
-                if (date != null) setDialogState(() => selectedExpiryDate = date);
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-                decoration: BoxDecoration(
-                  border: Border.all(color: Colors.grey.shade400),
-                  borderRadius: BorderRadius.circular(16),
-                ),
-                child: Row(
-                  children: [
-                    Icon(Icons.calendar_today_rounded, size: 18, color: _categoryColor),
-                    const SizedBox(width: 12),
-                    Text(
-                      selectedExpiryDate == null 
-                        ? 'Pilih Tanggal' 
-                        : '${selectedExpiryDate!.day}/${selectedExpiryDate!.month}/${selectedExpiryDate!.year}',
-                      style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600),
-                    ),
-                    const Spacer(),
-                    Icon(Icons.calendar_today_rounded, size: 18, color: Colors.grey.shade400),
-                  ],
-                ),
-              ),
-            ),
-          ],
-        ),
-      ),
-      actions: [
-        TextButton(
-          onPressed: () => Navigator.pop(context),
-          child: Text('Batal', style: TextStyle(color: Colors.grey.shade600)),
-        ),
-        const SizedBox(width: 8),
-        ElevatedButton(
-          style: ElevatedButton.styleFrom(
-            backgroundColor: _categoryColor,
-            foregroundColor: Colors.white,
-            elevation: 0,
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
-            padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-          ),
-          onPressed: () async {
-            if (nameController.text.trim().isEmpty) return;
-            Navigator.pop(context);
-            try {
-              await SupabaseService.addDocument(
-                documentTypeId: widget.documentType?.id ?? '',
-                subCategoryId: widget.subCategory.id,
-                name: nameController.text.trim(),
-                description: descriptionController.text.trim(),
-                type: selectedType,
-                expiryDate: selectedExpiryDate,
-              );
-              _showSuccess('Dokumen berhasil ditambahkan');
-              _loadDocuments();
-            } catch (e) {
-              _showError('Gagal menambah: $e');
-            }
-          },
-          child: const Text('Simpan Dokumen', style: TextStyle(fontWeight: FontWeight.bold)),
-        ),
-      ],
-    );
-  }
 
   // ============ UPDATE ============
   void _showEditDialog(DocumentItem doc) {
@@ -229,43 +88,19 @@ class _DocumentListPageState extends State<DocumentListPage> {
             const SizedBox(height: 20),
             const Text("Klasifikasi", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
             const SizedBox(height: 12),
-            Row(
-              children: [
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: selectedType,
-                    decoration: InputDecoration(
-                      labelText: 'Tipe',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'pdf', child: Text('PDF')),
-                      DropdownMenuItem(value: 'excel', child: Text('Excel')),
-                      DropdownMenuItem(value: 'word', child: Text('Word')),
-                      DropdownMenuItem(value: 'image', child: Text('Image')),
-                    ],
-                    onChanged: (v) => setDialogState(() => selectedType = v ?? 'pdf'),
-                  ),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: DropdownButtonFormField<String>(
-                    value: selectedStatus,
-                    decoration: InputDecoration(
-                      labelText: 'Status',
-                      border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
-                      contentPadding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                    ),
-                    items: const [
-                      DropdownMenuItem(value: 'Aktif', child: Text('Aktif')),
-                      DropdownMenuItem(value: 'Arsip', child: Text('Arsip')),
-                      DropdownMenuItem(value: 'Kadaluarsa', child: Text('Kadaluarsa')),
-                    ],
-                    onChanged: (v) => setDialogState(() => selectedStatus = v ?? 'Aktif'),
-                  ),
-                ),
+            DropdownButtonFormField<String>(
+              value: selectedStatus,
+              decoration: InputDecoration(
+                labelText: 'Status',
+                border: OutlineInputBorder(borderRadius: BorderRadius.circular(16)),
+                contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+              ),
+              items: const [
+                DropdownMenuItem(value: 'Aktif', child: Text('Aktif')),
+                DropdownMenuItem(value: 'Arsip', child: Text('Arsip')),
+                DropdownMenuItem(value: 'Kadaluarsa', child: Text('Kadaluarsa')),
               ],
+              onChanged: (v) => setDialogState(() => selectedStatus = v ?? 'Aktif'),
             ),
             const SizedBox(height: 20),
             const Text("Tanggal Kadaluarsa", style: TextStyle(fontWeight: FontWeight.bold, fontSize: 13, color: Colors.grey)),
@@ -415,12 +250,6 @@ class _DocumentListPageState extends State<DocumentListPage> {
             ],
           ),
         ],
-      ),
-      // ✅ FAB untuk tambah dokumen
-      floatingActionButton: FloatingActionButton(
-        backgroundColor: _categoryColor,
-        onPressed: _showAddDialog,
-        child: const Icon(Icons.add, color: Colors.white),
       ),
       body: Padding(
         padding: const EdgeInsets.all(16),
@@ -674,6 +503,7 @@ class _DocumentListPageState extends State<DocumentListPage> {
       }
       return matchesStatus && matchesDate;
     }).toList();
+
   }
 
   void _showFilterSheet() {
@@ -727,6 +557,7 @@ class _DocumentListPageState extends State<DocumentListPage> {
                         _selectedStatus = 'Semua';
                         _selectedDate = null;
                       });
+
                       Navigator.pop(context);
                     },
                     icon: const Icon(Icons.restart_alt_rounded, size: 18, color: Colors.red),
@@ -781,6 +612,7 @@ class _DocumentListPageState extends State<DocumentListPage> {
               ),
               
               const SizedBox(height: 32),
+
               const Text("Berdasarkan Waktu", style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: Colors.black87)),
               const SizedBox(height: 16),
               InkWell(

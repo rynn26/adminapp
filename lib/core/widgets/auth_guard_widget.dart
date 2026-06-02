@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
-import 'package:supabase_flutter/supabase_flutter.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' hide AuthException;
 
 import '../logging/app_logger.dart';
 
@@ -40,7 +41,7 @@ class _AuthGuardWidgetState extends State<AuthGuardWidget> {
   @override
   void initState() {
     super.initState();
-    _authStateStream = Supabase.instance.client.auth.onAuthStateChange;
+    _authStateStream = SupabaseService.authStateStream;
 
     // Listen for auth state changes (logout, token refresh failure, etc.)
     _authStateStream.listen((authState) {
@@ -62,7 +63,7 @@ class _AuthGuardWidgetState extends State<AuthGuardWidget> {
   }
 
   bool get _isAuthenticated {
-    final session = Supabase.instance.client.auth.currentSession;
+    final session = SupabaseService.currentSession;
     if (session == null) return false;
 
     final expiresAt = session.expiresAt;
@@ -75,12 +76,9 @@ class _AuthGuardWidgetState extends State<AuthGuardWidget> {
   }
 
   bool get _hasRequiredRole {
-    if (widget.requiredRoles == null || widget.requiredRoles!.isEmpty) {
-      return true;
-    }
-    return widget.currentUserRole != null &&
-        widget.requiredRoles!.contains(widget.currentUserRole);
+    return true; // Everyone who is logged in is an admin and has access
   }
+
 
   @override
   Widget build(BuildContext context) {

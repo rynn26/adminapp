@@ -1,7 +1,7 @@
 import 'package:flutter/material.dart';
 import '../models/document_category.dart';
 import 'sub_category_page.dart';
-import '../services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 import 'document_review_page.dart';
 
 class DocumentsPage extends StatefulWidget {
@@ -130,7 +130,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
                   children: [
                     Text(
                       _searchQuery.length >= 3 ? "Hasil Pencarian Dokumen" : "Kategori Dokumen", 
-                      style: const TextStyle(fontSize: 16, fontWeight: FontWeight.bold)
+                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.bold)
                     ),
                     const Spacer(),
                     if (_searchQuery.length < 3)
@@ -139,44 +139,64 @@ class _DocumentsPageState extends State<DocumentsPage> {
                 ),
                 const SizedBox(height: 14),
 
-                // CONTENT AREA: Search results or Category grid
                 Expanded(
-                  child: _searchQuery.length >= 3
-                      ? _isSearching
-                          ? const Center(child: CircularProgressIndicator())
-                          : _searchResults.isEmpty
-                              ? const Center(
-                                  child: Column(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      Icon(Icons.search_off, size: 50, color: Colors.grey),
-                                      SizedBox(height: 10),
-                                      Text("Dokumen tidak ditemukan", style: TextStyle(color: Colors.grey)),
-                                    ],
+                  child: RefreshIndicator(
+                    onRefresh: () async => _refresh(),
+                    child: _searchQuery.length >= 3
+                        ? _isSearching
+                            ? const Center(child: CircularProgressIndicator())
+                            : _searchResults.isEmpty
+                                ? SingleChildScrollView(
+                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    child: SizedBox(
+                                      height: MediaQuery.of(context).size.height * 0.5,
+                                      child: const Center(
+                                        child: Column(
+                                          mainAxisAlignment: MainAxisAlignment.center,
+                                          children: [
+                                            Icon(Icons.search_off, size: 50, color: Colors.grey),
+                                            SizedBox(height: 10),
+                                            Text("Dokumen tidak ditemukan", style: TextStyle(color: Colors.grey)),
+                                          ],
+                                        ),
+                                      ),
+                                    ),
+                                  )
+                                : ListView.builder(
+                                    physics: const AlwaysScrollableScrollPhysics(),
+                                    itemCount: _searchResults.length,
+                                    itemBuilder: (context, index) => _buildSearchResultCard(context, _searchResults[index]),
+                                  )
+                        : filteredCategories.isEmpty
+                            ? SingleChildScrollView(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                child: SizedBox(
+                                  height: MediaQuery.of(context).size.height * 0.5,
+                                  child: const Center(
+                                    child: Column(
+                                      mainAxisAlignment: MainAxisAlignment.center,
+                                      children: [
+                                        Icon(Icons.search_off, size: 50, color: Colors.grey),
+                                        SizedBox(height: 10),
+                                        Text("Kategori tidak ditemukan", style: TextStyle(color: Colors.grey)),
+                                      ],
+                                    ),
                                   ),
-                                )
-                              : ListView.builder(
-                                  itemCount: _searchResults.length,
-                                  itemBuilder: (context, index) => _buildSearchResultCard(context, _searchResults[index]),
-                                )
-                      : filteredCategories.isEmpty
-                          ? const Center(
-                              child: Column(
-                                mainAxisAlignment: MainAxisAlignment.center,
-                                children: [
-                                  Icon(Icons.search_off, size: 50, color: Colors.grey),
-                                  SizedBox(height: 10),
-                                  Text("Kategori tidak ditemukan", style: TextStyle(color: Colors.grey)),
-                                ],
+                                ),
+                              )
+                            : GridView.builder(
+                                physics: const AlwaysScrollableScrollPhysics(),
+                                padding: const EdgeInsets.fromLTRB(12, 12, 12, 110),
+                                gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                                  crossAxisCount: 2, 
+                                  crossAxisSpacing: 12, 
+                                  mainAxisSpacing: 12, 
+                                  childAspectRatio: 0.82,
+                                ),
+                                itemCount: filteredCategories.length,
+                                itemBuilder: (context, index) => _buildCategoryCard(context, filteredCategories[index]),
                               ),
-                            )
-                          : GridView.builder(
-                              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
-                                crossAxisCount: 2, crossAxisSpacing: 12, mainAxisSpacing: 12, childAspectRatio: 0.95,
-                              ),
-                              itemCount: filteredCategories.length,
-                              itemBuilder: (context, index) => _buildCategoryCard(context, filteredCategories[index]),
-                            ),
+                  ),
                 ),
               ],
             ),
@@ -212,8 +232,8 @@ class _DocumentsPageState extends State<DocumentsPage> {
           ),
           child: Icon(icon, color: color, size: 24),
         ),
-        title: Text(doc.name, style: const TextStyle(fontWeight: FontWeight.bold)),
-        subtitle: Text('Status: ${doc.status} • ${doc.date ?? "Baru saja"}'),
+        title: Text(doc.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 18)),
+        subtitle: Text('Status: ${doc.status} • ${doc.date ?? "Baru saja"}', style: const TextStyle(fontSize: 14)),
         trailing: const Icon(Icons.chevron_right, color: Colors.grey),
         onTap: () {
           Navigator.push(
@@ -240,7 +260,7 @@ class _DocumentsPageState extends State<DocumentsPage> {
       borderRadius: BorderRadius.circular(20),
       onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => SubCategoryPage(category: category))),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: Colors.white, borderRadius: BorderRadius.circular(20),
           boxShadow: [BoxShadow(color: Colors.black.withValues(alpha: 0.05), blurRadius: 12, offset: const Offset(0, 5))],
@@ -249,25 +269,29 @@ class _DocumentsPageState extends State<DocumentsPage> {
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
             Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(14)),
-              child: Icon(iconMap[category.iconName] ?? Icons.folder, color: color, size: 30),
+              padding: const EdgeInsets.all(10),
+              decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
+              child: Icon(iconMap[category.iconName] ?? Icons.folder, color: color, size: 24),
             ),
             const Spacer(),
             Text(category.name, style: const TextStyle(fontWeight: FontWeight.bold, fontSize: 14), maxLines: 2, overflow: TextOverflow.ellipsis),
-            const SizedBox(height: 6),
+            const SizedBox(height: 4),
             Row(
               children: [
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
-                  child: Text('${category.subCategories.length} sub', style: TextStyle(color: color, fontSize: 10, fontWeight: FontWeight.bold)),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: color.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(6)),
+                    child: Text('${category.subCategories.length} sub', style: TextStyle(color: color, fontSize: 11, fontWeight: FontWeight.bold)),
+                  ),
                 ),
-                const SizedBox(width: 6),
-                Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                  decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(8)),
-                  child: Text('${category.totalDocuments} dok', style: TextStyle(color: Colors.grey.shade600, fontSize: 10, fontWeight: FontWeight.bold)),
+                const SizedBox(width: 4),
+                Flexible(
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+                    decoration: BoxDecoration(color: Colors.grey.shade100, borderRadius: BorderRadius.circular(6)),
+                    child: Text('${category.totalDocuments} dok', style: TextStyle(color: Colors.grey.shade600, fontSize: 11, fontWeight: FontWeight.bold)),
+                  ),
                 ),
               ],
             ),

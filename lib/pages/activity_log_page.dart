@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import '../models/document_category.dart';
-import '../services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 
 class ActivityLogPage extends StatefulWidget {
   const ActivityLogPage({super.key});
@@ -26,6 +26,9 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
 
   @override
   Widget build(BuildContext context) {
+    // Access is now universal for registered users
+
+
     return Scaffold(
       backgroundColor: const Color(0xFFF4F6FA),
       appBar: AppBar(
@@ -49,23 +52,31 @@ class _ActivityLogPageState extends State<ActivityLogPage> {
           }
 
           final logs = snapshot.data ?? [];
-          if (logs.isEmpty) {
-            return const Center(
-              child: Column(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                   Icon(Icons.history, size: 80, color: Colors.grey),
-                   SizedBox(height: 16),
-                   Text("Belum ada aktivitas tercatat", style: TextStyle(color: Colors.grey)),
-                ],
-              ),
-            );
-          }
-
-          return ListView.builder(
-            padding: const EdgeInsets.all(16),
-            itemCount: logs.length,
-            itemBuilder: (context, index) => _buildLogCard(logs[index]),
+          return RefreshIndicator(
+            onRefresh: () async => _refresh(),
+            child: logs.isEmpty
+                ? SingleChildScrollView(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    child: SizedBox(
+                      height: MediaQuery.of(context).size.height * 0.7,
+                      child: const Center(
+                        child: Column(
+                          mainAxisAlignment: MainAxisAlignment.center,
+                          children: [
+                            Icon(Icons.history, size: 80, color: Colors.grey),
+                            SizedBox(height: 16),
+                            Text("Belum ada aktivitas tercatat", style: TextStyle(color: Colors.grey)),
+                          ],
+                        ),
+                      ),
+                    ),
+                  )
+                : ListView.builder(
+                    physics: const AlwaysScrollableScrollPhysics(),
+                    padding: const EdgeInsets.fromLTRB(16, 16, 16, 110),
+                    itemCount: logs.length,
+                    itemBuilder: (context, index) => _buildLogCard(logs[index]),
+                  ),
           );
         },
       ),

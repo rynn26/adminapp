@@ -1,8 +1,6 @@
 import 'package:flutter/material.dart';
 import 'login_page.dart';
-import '../services/remote/supabase_service.dart';
-import 'activity_log_page.dart';
-import 'user_management_page.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 
 class ProfilePage extends StatelessWidget {
   const ProfilePage({super.key});
@@ -20,80 +18,74 @@ class ProfilePage extends StatelessWidget {
         centerTitle: true,
         title: const Text("Profil", style: TextStyle(color: Colors.white, fontWeight: FontWeight.bold)),
       ),
-      body: Column(
-        children: [
-          const SizedBox(height: 12),
+      body: SingleChildScrollView(
+        padding: const EdgeInsets.only(bottom: 110),
+        child: Column(
+          children: [
+            const SizedBox(height: 12),
 
-          // Header
-          Container(
-            width: double.infinity,
-            margin: const EdgeInsets.symmetric(horizontal: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
-            decoration: const BoxDecoration(
-              gradient: LinearGradient(
-                colors: [Color(0xFF2F5FD0), Color(0xFF4A7BEF)],
-                begin: Alignment.topLeft,
-                end: Alignment.bottomRight,
+            // Header
+            Container(
+              width: double.infinity,
+              margin: const EdgeInsets.symmetric(horizontal: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 30),
+              decoration: const BoxDecoration(
+                gradient: LinearGradient(
+                  colors: [Color(0xFF2F5FD0), Color(0xFF4A7BEF)],
+                  begin: Alignment.topLeft,
+                  end: Alignment.bottomRight,
+                ),
+                borderRadius: BorderRadius.all(Radius.circular(25)),
               ),
-              borderRadius: BorderRadius.all(Radius.circular(25)),
-            ),
-            child: Row(
-              children: [
-                Container(
-                  decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
-                  child: const CircleAvatar(
-                    radius: 35,
-                    backgroundColor: Colors.white,
-                    child: Icon(Icons.person, size: 40, color: Color(0xFF2F5FD0)),
+              child: Row(
+                children: [
+                  Container(
+                    decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: Colors.white, width: 3)),
+                    child: const CircleAvatar(
+                      radius: 35,
+                      backgroundColor: Colors.white,
+                      child: Icon(Icons.person, size: 40, color: Color(0xFF2F5FD0)),
+                    ),
                   ),
-                ),
-                const SizedBox(width: 20),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Text(SupabaseService.currentUserProfile?.fullName ?? "User", style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
-                      const SizedBox(height: 6),
-                      Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                        decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(20)),
-                        child: Text(
-                          (SupabaseService.currentUserProfile?.role ?? "STAFF").toUpperCase(),
-                          style: const TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1),
+                  const SizedBox(width: 20),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(SupabaseService.currentUserProfile?.fullName ?? "User", style: const TextStyle(color: Colors.white, fontSize: 18, fontWeight: FontWeight.bold)),
+                        const SizedBox(height: 6),
+                        Container(
+                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                          decoration: BoxDecoration(color: Colors.white24, borderRadius: BorderRadius.circular(20)),
+                          child: const Text(
+                            "ADMINISTRATOR",
+                            style: TextStyle(color: Colors.white, fontSize: 12, fontWeight: FontWeight.bold, letterSpacing: 1),
+                          ),
+
                         ),
-                      ),
-                      const SizedBox(height: 8),
-                      Text(email, style: const TextStyle(color: Colors.white70), overflow: TextOverflow.ellipsis),
-                    ],
+                        const SizedBox(height: 8),
+                        Text(email, style: const TextStyle(color: Colors.white70), overflow: TextOverflow.ellipsis),
+                      ],
+                    ),
                   ),
-                ),
-              ],
+                ],
+              ),
             ),
-          ),
 
-          const SizedBox(height: 30),
+            const SizedBox(height: 24),
 
-          Expanded(
-            child: Padding(
+            // Menu Items
+            Padding(
               padding: const EdgeInsets.symmetric(horizontal: 16),
               child: Column(
                 children: [
                   _buildMenuItem(icon: Icons.edit, title: "Edit Profil"),
-                  _buildMenuItem(
-                    icon: Icons.history_edu, 
-                    title: "Log Aktivitas Audit",
-                    onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const ActivityLogPage())),
-                  ),
-                  if (SupabaseService.currentUserProfile?.isSuperAdmin ?? false)
-                    _buildMenuItem(
-                      icon: Icons.people_alt, 
-                      title: "Manajemen User",
-                      onTap: () => Navigator.push(context, MaterialPageRoute(builder: (context) => const UserManagementPage())),
-                    ),
                   _buildMenuItem(icon: Icons.lock, title: "Ganti Password"),
                   _buildMenuItem(icon: Icons.info, title: "Tentang Aplikasi"),
                   _buildMenuItem(icon: Icons.storage, title: "Database: Supabase"),
-                  const Spacer(),
+
+
+                  const SizedBox(height: 24),
 
                   // Logout
                   SizedBox(
@@ -105,22 +97,43 @@ class ProfilePage extends StatelessWidget {
                         foregroundColor: Colors.white,
                         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(12)),
                       ),
-                      onPressed: () async {
-                        await SupabaseService.signOut();
-                        if (context.mounted) {
-                          Navigator.pushReplacement(
-                            context,
-                            MaterialPageRoute(builder: (context) => const LoginPage()),
-                          );
-                        }
-                      },
+                      onPressed: () => _showLogoutDialog(context),
                       child: const Text("Logout", style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold)),
                     ),
                   ),
-                  const SizedBox(height: 20),
                 ],
               ),
             ),
+          ],
+        ),
+      ),
+    );
+  }
+
+  void _showLogoutDialog(BuildContext context) {
+    showDialog(
+      context: context,
+      builder: (context) => AlertDialog(
+        title: const Text("Logout"),
+        content: const Text("Apakah Anda yakin ingin keluar dari aplikasi?"),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text("Batal"),
+          ),
+          TextButton(
+            style: TextButton.styleFrom(foregroundColor: Colors.red),
+            onPressed: () async {
+              Navigator.pop(context); // Close dialog
+              await SupabaseService.signOut();
+              if (context.mounted) {
+                Navigator.pushReplacement(
+                  context,
+                  MaterialPageRoute(builder: (context) => const LoginPage()),
+                );
+              }
+            },
+            child: const Text("Ya, Logout"),
           ),
         ],
       ),
@@ -143,3 +156,4 @@ class ProfilePage extends StatelessWidget {
     );
   }
 }
+

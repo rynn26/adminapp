@@ -1,6 +1,6 @@
 import 'package:flutter/material.dart';
 import 'admin_home.dart';
-import '../services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 
 class LoginPage extends StatefulWidget {
   const LoginPage({super.key});
@@ -96,7 +96,7 @@ class _LoginPageState extends State<LoginPage> {
               const Text(
                 "PT Tejacipta Rekasarana",
                 style: TextStyle(
-                  fontSize: 22,
+                  fontSize: 26,
                   fontWeight: FontWeight.bold,
                   color: Color(0xFF1A1A2E),
                 ),
@@ -104,8 +104,9 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 4),
               const Text(
                 "CV Karya Cipta Gemilang",
-                style: TextStyle(fontSize: 14, color: Colors.grey, fontWeight: FontWeight.w500),
+                style: TextStyle(fontSize: 18, color: Colors.grey, fontWeight: FontWeight.w500),
               ),
+
               const SizedBox(height: 6),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
@@ -117,7 +118,7 @@ class _LoginPageState extends State<LoginPage> {
                   "Document Management System",
                   style: TextStyle(
                     color: Color(0xFF2F5FD0),
-                    fontSize: 11,
+                    fontSize: 14,
                     fontWeight: FontWeight.w600,
                     letterSpacing: 0.5,
                   ),
@@ -146,12 +147,12 @@ class _LoginPageState extends State<LoginPage> {
                   children: [
                     const Text(
                       "Login Admin",
-                      style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold),
+                      style: const TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
                     ),
                     const SizedBox(height: 4),
                     const Text(
                       "Masuk untuk mengelola dokumen",
-                      style: TextStyle(color: Colors.grey, fontSize: 13),
+                      style: const TextStyle(color: Colors.grey, fontSize: 16),
                     ),
                     const SizedBox(height: 24),
 
@@ -225,7 +226,7 @@ class _LoginPageState extends State<LoginPage> {
                               )
                             : const Text(
                                 "Masuk",
-                                style: TextStyle(fontSize: 16, fontWeight: FontWeight.bold),
+                                style: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
                               ),
                       ),
                     ),
@@ -236,7 +237,7 @@ class _LoginPageState extends State<LoginPage> {
               const SizedBox(height: 24),
               Text(
                 "© 2024 PT Tejacipta Rekasarana",
-                style: TextStyle(color: Colors.grey.shade400, fontSize: 11),
+                style: TextStyle(color: Colors.grey.shade400, fontSize: 14),
               ),
             ],
           ),

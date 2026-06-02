@@ -12,8 +12,10 @@ class DocumentItem {
   final String type; // pdf, word, excel, image
   final String? fileUrl;
   final String? rejectionNotes;
+  final String? reviewNotes;
   final String? department;
   final String? expiryDate;
+  final String? uploadedBy;
   final bool isAiVerified;
   final String? aiGroundTruth;
 
@@ -26,8 +28,10 @@ class DocumentItem {
     this.type = 'pdf',
     this.fileUrl,
     this.rejectionNotes,
+    this.reviewNotes,
     this.department,
     this.expiryDate,
+    this.uploadedBy,
     this.isAiVerified = false,
     this.aiGroundTruth,
   });
@@ -47,6 +51,7 @@ class DocumentItem {
       type: json['type'] ?? 'pdf',
       fileUrl: json['file_url'],
       rejectionNotes: json['rejection_notes'],
+      reviewNotes: json['review_notes'],
       department: json['department'],
       expiryDate: json['expiry_date'] != null
           ? DateTime.parse(json['expiry_date'])
@@ -54,6 +59,7 @@ class DocumentItem {
               .toString()
               .substring(0, 10)
           : null,
+      uploadedBy: json['uploaded_by'],
       isAiVerified: json['is_ai_verified'] ?? false,
       aiGroundTruth: json['ai_ground_truth'],
     );
@@ -67,6 +73,7 @@ class DocumentItem {
       'status': status,
       'type': type,
       'rejection_notes': rejectionNotes,
+      'review_notes': reviewNotes,
       'department': department,
       'expiry_date': expiryDate,
       'is_ai_verified': isAiVerified,
@@ -205,7 +212,7 @@ class AppProfile {
   final String id;
   final String email;
   final String fullName;
-  final String role; // super_admin, editor
+  final String role; // admin
   final String? department; // HR, Finance, IT, Legal
 
   const AppProfile({
@@ -221,13 +228,22 @@ class AppProfile {
       id: json['id'] ?? '',
       email: json['email'] ?? '',
       fullName: json['full_name'] ?? json['email']?.split('@')[0] ?? 'User',
-      role: json['role'] ?? 'editor',
+      role: json['role'] ?? 'admin',
       department: json['department'],
     );
   }
 
-  bool get isSuperAdmin => role == 'super_admin';
+  bool get isSuperAdmin => role == 'admin';
+  bool get isAdmin => role == 'admin';
+  bool get isStaff => false; // No longer using staff role
+  
+  /// Access is now simplified
+  bool get canApprove => true;
+  
+  /// Access is now simplified
+  bool get canManageUsers => true;
 }
+
 
 class DocumentVersion {
   final String id;

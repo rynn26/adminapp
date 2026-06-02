@@ -20,21 +20,61 @@ import '../../core/monitoring/metrics_service.dart';
 /// Read methods validate session and apply department-based filtering.
 /// All errors are logged via [AppLogger] and returned as [Result<T>].
 class SupabaseService {
-  static SupabaseClient get _client => Supabase.instance.client;
+  // ============ CLIENT ACCESS ============
+  static SupabaseClient? _cachedClient;
+
+  static SupabaseClient get _client {
+    if (_cachedClient != null) return _cachedClient!;
+    try {
+      _cachedClient = Supabase.instance.client;
+      return _cachedClient!;
+    } catch (e) {
+      AppLogger.error('Supabase instance accessed before initialization!', tag: 'SupabaseService', error: e);
+      throw StateError('Supabase has not been initialized. Call initialize() first.');
+    }
+  }
 
   // ============ INIT ============
   static Future<void> initialize() async {
-    await Supabase.initialize(
-      url: SupabaseConfig.supabaseUrl,
-      anonKey: SupabaseConfig.supabaseAnonKey,
-    );
-    AppLogger.info('Supabase initialized', tag: 'SupabaseService');
+    try {
+      AppLogger.info('Initializing Supabase...', tag: 'SupabaseService');
+      await Supabase.initialize(
+        url: SupabaseConfig.supabaseUrl,
+        anonKey: SupabaseConfig.supabaseAnonKey,
+      );
+      
+      // Force verify instance is ready
+      final testClient = Supabase.instance.client;
+      _cachedClient = testClient;
+      
+      AppLogger.info('Supabase initialized successfully', tag: 'SupabaseService');
+    } catch (e, stack) {
+      AppLogger.error('Failed to initialize Supabase', tag: 'SupabaseService', error: e, stackTrace: stack);
+      rethrow;
+    }
   }
 
   static AppProfile? currentUserProfile;
+  static String? lastProfileError;
 
   // ============ AUTH ============
-  static User? get currentUser => _client.auth.currentUser;
+  static User? get currentUser {
+    try {
+      return _client.auth.currentUser;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Session? get currentSession {
+    try {
+      return _client.auth.currentSession;
+    } catch (e) {
+      return null;
+    }
+  }
+
+  static Stream<AuthState> get authStateStream => _client.auth.onAuthStateChange;
 
   static bool get isLoggedIn => currentUser != null;
 
@@ -47,19 +87,41 @@ class SupabaseService {
     if (user == null) return null;
 
     try {
-      final response = await _client
+      lastProfileError = null;
+      AppLogger.info('Fetching profile for ${user.email} (ID: ${user.id})...', tag: 'SupabaseService');
+      
+      // 1. Try fetching by ID first
+      var response = await _client
           .from(AppConstants.tableProfiles)
           .select()
           .eq('id', user.id)
           .maybeSingle();
 
+      AppLogger.info('Raw response (by ID): $response', tag: 'SupabaseService');
+
+      // 2. Fallback to Email 
+      if (response == null && user.email != null) {
+        AppLogger.warning('Profile not found by ID, trying email fallback...', tag: 'SupabaseService');
+        response = await _client
+            .from(AppConstants.tableProfiles)
+            .select()
+            .eq('email', user.email!)
+            .maybeSingle();
+        AppLogger.info('Raw response (by Email): $response', tag: 'SupabaseService');
+      }
+
       if (response != null) {
         currentUserProfile = AppProfile.fromJson(response);
-        AppLogger.debug('Profile loaded for ${user.id}', tag: 'SupabaseService');
+        AppLogger.info('Profile object created: Role=${currentUserProfile?.role}, Name=${currentUserProfile?.fullName}', tag: 'SupabaseService');
         return currentUserProfile;
+      } else {
+        lastProfileError = "Data profile tidak ditemukan di tabel '${AppConstants.tableProfiles}' untuk ${user.email}. Pastikan ID atau Email terdaftar di tabel tersebut.";
+        AppLogger.error(lastProfileError!, tag: 'SupabaseService');
+        currentUserProfile = null;
       }
-    } catch (e) {
-      AppLogger.error('Failed to load profile', tag: 'SupabaseService', error: e);
+    } catch (e, stack) {
+      lastProfileError = "Error Supabase: $e";
+      AppLogger.error('Exception while loading profile', tag: 'SupabaseService', error: e, stackTrace: stack);
     }
     return null;
   }
@@ -74,11 +136,11 @@ class SupabaseService {
     return data.map((d) => AppProfile.fromJson(d)).toList();
   }
 
-  /// Update a user's role. Requires super_admin role.
+  /// Update a user's role. Requires admin role.
   static Future<Result<void>> updateUserRole(String userId, String role) async {
     return SecurityMiddleware.execute<void>(
       action: 'update_user_role',
-      requiredRoles: AppConstants.userManagementRoles,
+      requiredRoles: [AppConstants.roleAdmin],
       currentUserRole: _currentRole,
       rateLimitAction: 'api',
       auditMessage: 'Mengubah role user (ID: $userId) menjadi $role',
@@ -91,6 +153,7 @@ class SupabaseService {
       },
     );
   }
+
 
   /// Sign in with email and password. Rate-limited.
   static Future<AuthResponse> signIn({
@@ -136,7 +199,7 @@ class SupabaseService {
 
     final sanitizedEmail = InputSanitizer.sanitizeEmail(email);
     final sanitizedName = InputSanitizer.sanitizeString(fullName, maxLength: AppConstants.maxNameLength);
-    final sanitizedRole = InputSanitizer.sanitizeString(role, maxLength: 20);
+    final sanitizedRole = AppConstants.roleAdmin;
     final sanitizedDept = department != null
         ? InputSanitizer.sanitizeString(department, maxLength: 50)
         : null;
@@ -221,6 +284,39 @@ class SupabaseService {
     return subs;
   }
 
+  /// Add a new sub-category under a main category
+  static Future<void> addSubCategory({
+    required String mainCategoryId,
+    required String name,
+    String icon = 'folder',
+  }) async {
+    await _client.from('sub_categories').insert({
+      'main_category_id': mainCategoryId,
+      'name': InputSanitizer.sanitizeString(name, maxLength: 100),
+      'icon': icon,
+    });
+    AuditLogger.logDocumentAction(
+      action: 'CreateSubCategory',
+      documentName: name,
+      additionalDetails: 'Menambah sub-kategori: $name',
+    );
+  }
+
+  /// Update an existing sub-category name
+  static Future<void> updateSubCategory({
+    required String subCategoryId,
+    required String name,
+  }) async {
+    await _client.from('sub_categories').update({
+      'name': InputSanitizer.sanitizeString(name, maxLength: 100),
+    }).eq('id', subCategoryId);
+    AuditLogger.logDocumentAction(
+      action: 'UpdateSubCategory',
+      documentName: name,
+      additionalDetails: 'Mengubah sub-kategori: $name',
+    );
+  }
+
   // ============ DOCUMENT TYPES ============
   static Future<List<DocumentType>> getDocumentTypes(String subCategoryId) async {
     final response = await _client
@@ -242,14 +338,11 @@ class SupabaseService {
 
   // ============ DOCUMENTS ============
   static Future<List<DocumentItem>> getDocumentsByType(String documentTypeId) async {
-    PostgrestFilterBuilder<dynamic> query = _client
+    final response = await _client
         .from(AppConstants.tableDocuments)
         .select()
-        .eq('document_type_id', documentTypeId);
-
-    query = _applyDepartmentFilter(query);
-
-    final response = await query.order('uploaded_at', ascending: false);
+        .eq('document_type_id', documentTypeId)
+        .order('uploaded_at', ascending: false);
 
     final List<Map<String, dynamic>> data =
         List<Map<String, dynamic>>.from(response);
@@ -264,8 +357,6 @@ class SupabaseService {
         .select()
         .eq('sub_category_id', subCategoryId);
 
-    query = _applyDepartmentFilter(query);
-
     final response = await query.order('uploaded_at', ascending: false);
 
     final List<Map<String, dynamic>> data =
@@ -279,8 +370,6 @@ class SupabaseService {
     PostgrestFilterBuilder<dynamic> query = _client
         .from(AppConstants.tableDocuments)
         .select();
-
-    query = _applyDepartmentFilter(query);
 
     final response = await query
         .order('uploaded_at', ascending: false)
@@ -301,8 +390,6 @@ class SupabaseService {
         .select()
         .ilike('name', '%$sanitizedQuery%');
 
-    q = _applyDepartmentFilter(q);
-
     final response = await q.order('uploaded_at', ascending: false);
 
     final List<Map<String, dynamic>> data =
@@ -311,26 +398,7 @@ class SupabaseService {
     return data.map((d) => DocumentItem.fromJson(d)).toList();
   }
 
-  // ============ PENDING DOCUMENTS ============
-  static Future<List<DocumentItem>> getPendingDocuments() async {
-    var query = _client
-        .from(AppConstants.tableDocuments)
-        .select()
-        .eq('status', 'Pending');
 
-    if (currentUserProfile != null &&
-        !currentUserProfile!.isSuperAdmin &&
-        currentUserProfile!.department != null) {
-      query = query.eq('department', currentUserProfile!.department!);
-    }
-
-    final response = await query.order('uploaded_at', ascending: true);
-
-    final List<Map<String, dynamic>> data =
-        List<Map<String, dynamic>>.from(response);
-
-    return data.map((d) => DocumentItem.fromJson(d)).toList();
-  }
 
   // ============ ADD DOCUMENT ============
   /// Upload a document through the security pipeline. Requires upload permission.
@@ -384,6 +452,9 @@ class SupabaseService {
       deptToUse = currentUserProfile!.department;
     }
 
+    // Every user registers as admin, so documents start as 'Aktif'
+    String initialStatus = 'Aktif';
+
     await _client.from(AppConstants.tableDocuments).insert({
       'document_type_id': documentTypeId,
       'sub_category_id': subCategoryId,
@@ -392,7 +463,7 @@ class SupabaseService {
       'description': sanitizedDescription,
       'file_url': fileUrl,
       'uploaded_by': currentUser?.id,
-      'status': 'Pending',
+      'status': initialStatus,
       'department': deptToUse,
       'expiry_date': expiryDate?.toUtc().toIso8601String(),
     });
@@ -417,8 +488,6 @@ class SupabaseService {
         .eq('status', AppConstants.statusAktif)
         .lte('expiry_date', future.toIso8601String())
         .gte('expiry_date', now.toIso8601String());
-
-    query = _applyDepartmentFilter(query);
 
     final response = await query.order('expiry_date', ascending: true);
 
@@ -482,7 +551,7 @@ class SupabaseService {
   static Future<Result<void>> deleteDocument(String documentId) async {
     return SecurityMiddleware.execute<void>(
       action: 'delete_document',
-      requiredRoles: AppConstants.documentDeleteRoles,
+      requiredRoles: [AppConstants.roleAdmin],
       currentUserRole: _currentRole,
       rateLimitAction: 'api',
       auditMessage: 'Menghapus dokumen (ID: $documentId)',
@@ -640,105 +709,26 @@ class SupabaseService {
     );
   }
 
-  // ============ APPROVE/REJECT DOCUMENT ============
-  /// Approve a document. Requires approval-level role.
-  static Future<Result<void>> approveDocument(String documentId) async {
-    return SecurityMiddleware.execute<void>(
-      action: 'approve_document',
-      requiredRoles: AppConstants.documentApprovalRoles,
-      currentUserRole: _currentRole,
-      rateLimitAction: 'api',
-      auditMessage: 'Menyetujui dokumen (ID: $documentId)',
-      operation: () async {
-        await updateDocumentStatus(documentId, 'Aktif', notes: '');
-      },
-    );
-  }
+  // ============ HELPER: GET MY DOCUMENTS ============
+  static Future<List<DocumentItem>> getMyDocuments({String? statusFilter}) async {
+    final user = currentUser;
+    if (user == null) return [];
 
-  /// Reject a document. Requires approval-level role.
-  static Future<Result<void>> rejectDocument(String documentId, String reason) async {
-    final sanitizedReason = InputSanitizer.sanitizeString(
-        reason, maxLength: AppConstants.maxDescriptionLength);
+    var query = _client.from(AppConstants.tableDocuments).select();
 
-    return SecurityMiddleware.execute<void>(
-      action: 'reject_document',
-      requiredRoles: AppConstants.documentApprovalRoles,
-      currentUserRole: _currentRole,
-      rateLimitAction: 'api',
-      auditMessage: 'Menolak dokumen (ID: $documentId). Alasan: $sanitizedReason',
-      operation: () async {
-        await updateDocumentStatus(documentId, 'Ditolak', notes: sanitizedReason);
-      },
-    );
-  }
+    if (statusFilter != null && statusFilter != 'Semua') {
+      query = query.eq('status', statusFilter);
+    }
 
-  /// Verifies an AI prediction and saves the ground truth label.
-  /// This is essential for MLOps retraining.
-  static Future<Result<void>> verifyAiLabel(String documentId, String confirmedLabel) async {
-    final sanitizedLabel = InputSanitizer.sanitizeString(confirmedLabel, maxLength: 50);
-
-    return SecurityMiddleware.execute<void>(
-      action: 'verify_ai_label',
-      requiredRoles: AppConstants.documentApprovalRoles,
-      currentUserRole: _currentRole,
-      rateLimitAction: 'api',
-      auditMessage: 'Memverifikasi label AI untuk Dokumen ID: $documentId sebagai "$sanitizedLabel"',
-      operation: () async {
-        await _client
-            .from(AppConstants.tableDocuments)
-            .update({
-              'ai_ground_truth': sanitizedLabel,
-              'is_ai_verified': true,
-            })
-            .eq('id', documentId);
-        
-        AppLogger.info('AI Label Verified: $sanitizedLabel for $documentId', tag: 'SupabaseService');
-      },
-    );
-  }
-
-  // ============ COUNT HELPERS ============
-  static Future<int> getPendingCount() async {
-    final response = await _client
-        .from(AppConstants.tableDocuments)
-        .select('id')
-        .eq('status', 'Pending');
-    return (response as List).length;
-  }
-
-  static Future<int> getDocumentCount(String subCategoryId) async {
-    final response = await _client
-        .from(AppConstants.tableDocuments)
-        .select('id')
-        .eq('sub_category_id', subCategoryId);
-    return (response as List).length;
-  }
-
-  // ============ ACTIVITY LOGS ============
-  /// Legacy log method — delegates to [AuditLogger] for consistency.
-  static Future<void> logActivity(String action, String details) async {
-    await AuditLogger.log(action: action, details: details);
-  }
-
-  static Future<List<ActivityLog>> getActivityLogs({int limit = 50}) async {
-    final response = await _client
-        .from(AppConstants.tableActivityLogs)
-        .select()
-        .order('created_at', ascending: false)
-        .limit(limit);
-
-    final List<Map<String, dynamic>> data =
-        List<Map<String, dynamic>>.from(response);
-
-    return data.map((d) => ActivityLog.fromJson(d)).toList();
+    final response = await query.order('uploaded_at', ascending: false);
+    return List<Map<String, dynamic>>.from(response)
+        .map((json) => DocumentItem.fromJson(json))
+        .toList();
   }
 
   // ============ ANALYTICS ============
   static Future<Map<String, int>> getMonthlyDocumentCounts() async {
-    final response = await _client
-        .from(AppConstants.tableDocuments)
-        .select('uploaded_at');
-
+    final response = await _client.from(AppConstants.tableDocuments).select('uploaded_at');
     final List<dynamic> data = response as List<dynamic>;
     final Map<String, int> counts = {};
 
@@ -749,52 +739,41 @@ class SupabaseService {
         counts[key] = (counts[key] ?? 0) + 1;
       }
     }
-
-    // Fill in last 6 months
-    final now = DateTime.now();
-    for (int i = 5; i >= 0; i--) {
-      final d = DateTime(now.year, now.month - i, 1);
-      final key = "${d.year}-${d.month.toString().padLeft(2, '0')}";
-      if (!counts.containsKey(key)) counts[key] = 0;
-    }
-
-    return Map.fromEntries(
-        counts.entries.toList()..sort((a, b) => a.key.compareTo(b.key)));
+    return counts;
   }
 
   static Future<List<Map<String, dynamic>>> getTopUploaders() async {
-    final response = await _client
-        .from(AppConstants.tableDocuments)
-        .select('uploaded_by');
-    final List<dynamic> data = response as List<dynamic>;
-
+    final response = await _client.from(AppConstants.tableDocuments).select('uploaded_by');
     final Map<String, int> userCounts = {};
-    for (var item in data) {
+    for (var item in (response as List)) {
       final uid = item['uploaded_by'] as String?;
-      if (uid != null) {
-        userCounts[uid] = (userCounts[uid] ?? 0) + 1;
-      }
+      if (uid != null) userCounts[uid] = (userCounts[uid] ?? 0) + 1;
     }
 
-    List<Map<String, dynamic>> result = [];
-    for (var entry in userCounts.entries) {
-      result.add({'id': entry.key, 'count': entry.value});
-    }
-
-    result.sort((a, b) => (b['count'] as int).compareTo(a['count'] as int));
-
-    return result.take(5).toList();
+    return userCounts.entries
+        .map((e) => {'id': e.key, 'count': e.value})
+        .toList()
+      ..sort((a, b) => (b['count'] as int).compareTo(a['count'] as int));
   }
-
-  // ============ HELPERS ============
-  /// Apply department-based filtering for non-super-admin users.
-  static PostgrestFilterBuilder<dynamic> _applyDepartmentFilter(
-      PostgrestFilterBuilder<dynamic> query) {
-    if (currentUserProfile != null &&
-        !currentUserProfile!.isSuperAdmin &&
-        currentUserProfile!.department != null) {
-      return query.eq('department', currentUserProfile!.department!);
-    }
-    return query;
+  // ============ LEGACY / STUBS (Removed Features) ============
+  static Future<List<DocumentItem>> getPendingDocuments() async => [];
+  static Future<List<ActivityLog>> getActivityLogs() async => [];
+  static Future<int> getPendingCount() async => 0;
+  static Future<Map<String, int>> getApprovalStats() async => {
+    'approved': 0, 'rejected': 0, 'pending': 0
+  };
+  
+  static Future<Result<void>> approveDocument(String docId, {String? notes}) async {
+    return Result.success(null);
+  }
+  
+  static Future<Result<void>> rejectDocument(String docId, String reason) async {
+    return Result.success(null);
+  }
+  
+  static Future<Result<void>> verifyAiLabel(String docId, String label) async {
+    return Result.success(null);
   }
 }
+
+

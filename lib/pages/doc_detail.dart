@@ -3,7 +3,7 @@ import 'package:url_launcher/url_launcher.dart';
 import 'package:file_picker/file_picker.dart';
 import '../models/document_category.dart';
 import '../services/system/export_service.dart';
-import '../services/remote/supabase_service.dart';
+import 'package:adminapp/services/remote/supabase_service.dart';
 import '../core/widgets/app_dialogs.dart';
 
 class DocDetailPage extends StatefulWidget {

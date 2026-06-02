@@ -1,4 +1,6 @@
 import 'package:flutter/material.dart';
+import 'package:google_fonts/google_fonts.dart';
+
 
 class ThemeProvider with ChangeNotifier {
   bool _isDarkMode = false;
@@ -26,7 +28,19 @@ class ThemeProvider with ChangeNotifier {
       backgroundColor: Color(0xFF2F5FD0),
       foregroundColor: Colors.white,
     ),
-    fontFamily: 'Roboto',
+    textTheme: GoogleFonts.interTextTheme(const TextTheme(
+      displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold),
+      displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.bold),
+      displaySmall: TextStyle(fontSize: 24, fontWeight: FontWeight.bold),
+      headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.bold),
+      titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.bold),
+      titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w600),
+      titleSmall: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+      bodyLarge: TextStyle(fontSize: 18),
+      bodyMedium: TextStyle(fontSize: 16),
+      bodySmall: TextStyle(fontSize: 14),
+      labelLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w600),
+    )),
   );
 
   static final ThemeData _darkTheme = ThemeData(
@@ -42,6 +56,18 @@ class ThemeProvider with ChangeNotifier {
       backgroundColor: Color(0xFF1F1F1F),
       foregroundColor: Colors.white,
     ),
-    fontFamily: 'Roboto',
+    textTheme: GoogleFonts.interTextTheme(const TextTheme(
+      displayLarge: TextStyle(fontSize: 32, fontWeight: FontWeight.bold, color: Colors.white),
+      displayMedium: TextStyle(fontSize: 28, fontWeight: FontWeight.bold, color: Colors.white),
+      displaySmall: TextStyle(fontSize: 24, fontWeight: FontWeight.bold, color: Colors.white),
+      headlineMedium: TextStyle(fontSize: 20, fontWeight: FontWeight.bold, color: Colors.white),
+      titleLarge: TextStyle(fontSize: 22, fontWeight: FontWeight.bold, color: Colors.white),
+      titleMedium: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: Colors.white),
+      titleSmall: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+      bodyLarge: TextStyle(fontSize: 18, color: Colors.white70),
+      bodyMedium: TextStyle(fontSize: 16, color: Colors.white70),
+      bodySmall: TextStyle(fontSize: 14, color: Colors.white60),
+      labelLarge: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Colors.white),
+    )),
   );
 }
